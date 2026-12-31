@@ -435,6 +435,50 @@ app.post('/api/admin/users/:id/role', auth, adminOnly, async (req, res) => {
     await q('UPDATE my_users SET role=? WHERE id=?', [role, req.params.id]);
   res.json({ ok: true, role });
 });
+/* הסרה רכה מהעוזרים: מכבה/מדליק הצגה ב״אנשים שעוזרים״ בלי למחוק חשבון */
+app.post('/api/admin/users/:id/show', auth, adminOnly, async (req, res) => {
+  const u = await one('SELECT id FROM my_users WHERE id=?', [req.params.id]);
+  if (!u) return res.status(404).json({ error: 'המשתמש לא נמצא' });
+  const show = req.body.show ? 1 : 0;
+  await q('UPDATE my_users SET show_in_helpers=? WHERE id=?', [show, req.params.id]);
+  res.json({ ok: true, showInHelpers: !!show });
+});
+/* מחיקת משתמש/עוזר בידי המנהל: מוחק חשבון וכל הנתונים הקשורים.
+   אי אפשר למחוק חשבון מנהל (וגם לא את עצמך). */
+app.delete('/api/admin/users/:id', auth, adminOnly, async (req, res) => {
+  const u = await one('SELECT * FROM my_users WHERE id=?', [req.params.id]);
+  if (!u) return res.status(404).json({ error: 'המשתמש לא נמצא' });
+  if (u.is_admin || u.id === req.user.id)
+    return res.status(403).json({ error: 'אי אפשר למחוק חשבון מנהל מערכת' });
+  const id = u.id;
+  const myReqs = await q('SELECT id FROM my_requests WHERE user_id=?', [id]);
+  const myOffers = await q('SELECT id FROM my_offers WHERE user_id=?', [id]);
+  // בקשות של אחרים שההצעה הנבחרת שלהן היא של הנמחק — משחררים את הבחירה
+  for (const o of myOffers)
+    await q(`UPDATE my_requests SET chosen_offer_id=NULL,
+             status=CASE WHEN status='in_progress' THEN 'open' ELSE status END
+             WHERE chosen_offer_id=?`, [o.id]);
+  // שיחות והודעות (שלו, או על בקשות שלו)
+  const convs = await q('SELECT id FROM my_conversations WHERE user_a=? OR user_b=?', [id, id]);
+  for (const c of convs) await q('DELETE FROM my_messages WHERE conversation_id=?', [c.id]);
+  await q('DELETE FROM my_conversations WHERE user_a=? OR user_b=?', [id, id]);
+  for (const r of myReqs) {
+    const cs = await q('SELECT id FROM my_conversations WHERE request_id=?', [r.id]);
+    for (const c of cs) await q('DELETE FROM my_messages WHERE conversation_id=?', [c.id]);
+    await q('DELETE FROM my_conversations WHERE request_id=?', [r.id]);
+    await q('DELETE FROM my_offers WHERE request_id=?', [r.id]);
+    await q('DELETE FROM my_ratings WHERE request_id=?', [r.id]);
+    await q('DELETE FROM my_reports WHERE target_id=?', [r.id]);
+  }
+  await q('DELETE FROM my_messages WHERE sender_id=?', [id]);
+  await q('DELETE FROM my_ratings WHERE from_user=? OR to_user=?', [id, id]);
+  await q('DELETE FROM my_reports WHERE reporter_id=? OR target_id=?', [id, id]);
+  await q('DELETE FROM my_blocks WHERE user_id=? OR blocked_id=?', [id, id]);
+  await q('DELETE FROM my_offers WHERE user_id=?', [id]);
+  await q('DELETE FROM my_requests WHERE user_id=?', [id]);
+  await q('DELETE FROM my_users WHERE id=?', [id]);
+  res.json({ ok: true, deleted: u.name });
+});
 app.post('/api/admin/users/:id/block', auth, adminOnly, async (req, res) => {
   await q('UPDATE my_users SET is_blocked=? WHERE id=?', [req.body.blocked ? 1 : 0, req.params.id]);
   res.json({ ok: true });
