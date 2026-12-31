@@ -382,6 +382,46 @@ app.get('/api/admin/users', auth, adminOnly, async (req, res) => {
   const rows = await q('SELECT * FROM my_users ORDER BY created_at DESC LIMIT 200');
   res.json(await Promise.all(rows.map(async u => ({ ...(await publicUser(u, true)), isBlocked: !!u.is_blocked }))));
 });
+/* הוספת עוזר ידנית בידי המנהל: נוצר פרופיל עוזר שמופיע ב״אנשים שעוזרים״,
+   עם טלפון לוואטסאפ. בלי אימייל/סיסמה מהמנהל — נוצרים פנימיים, העוזר יכול
+   להירשם בעצמו אחר כך עם אימייל משלו. */
+app.post('/api/admin/helpers', auth, adminOnly, async (req, res) => {
+  const name = clean(req.body.name, 80);
+  const phone = normalizePhone(req.body.phone);
+  if (!name) return res.status(400).json({ error: 'מלאו שם של העוזר' });
+  if (!phone) return res.status(400).json({ error: 'מלאו מספר טלפון ישראלי תקין של העוזר, למשל 050-1234567' });
+  let email = clean(req.body.email, 120).toLowerCase();
+  if (email) {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+      return res.status(400).json({ error: 'האימייל לא תקין — אפשר גם להשאיר ריק' });
+    if (await one('SELECT id FROM my_users WHERE email=?', [email]))
+      return res.status(409).json({ error: 'האימייל כבר רשום במערכת' });
+  } else {
+    email = 'helper-' + uid() + '@mi-yachol.local';
+  }
+  const role = ['helper', 'both'].includes(req.body.role) ? req.body.role : 'helper';
+  const payMode = ['paid', 'volunteer', 'both'].includes(req.body.payMode) ? req.body.payMode : 'volunteer';
+  const priceUnit = ['hour', 'task'].includes(req.body.priceUnit) ? req.body.priceUnit : 'hour';
+  const salt = crypto.randomBytes(16).toString('hex');
+  const id = uid();
+  await q(`INSERT INTO my_users (id,name,email,pass_salt,pass_hash,city,areas,skills,availability,bio,role,pay_mode,price_amount,price_unit,phone,is_admin,created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    [id, name, email, salt, hashPass(crypto.randomBytes(24).toString('hex'), salt),
+     clean(req.body.city, 60), clean(req.body.areas, 200), clean(req.body.skills, 300),
+     clean(req.body.availability, 120), clean(req.body.bio, 600), role, payMode,
+     payMode === 'volunteer' ? '' : clean(req.body.priceAmount, 40), priceUnit, phone, 0, now()]);
+  const full = await one('SELECT * FROM my_users WHERE id=?', [id]);
+  res.json({ ok: true, user: await publicUser(full, true) });
+});
+/* המנהל יכול להפוך משתמש קיים לעוזר / נעזר / שניהם */
+app.post('/api/admin/users/:id/role', auth, adminOnly, async (req, res) => {
+  const role = ['seeker', 'helper', 'both'].includes(req.body.role) ? req.body.role : null;
+  if (!role) return res.status(400).json({ error: 'תפקיד לא תקין' });
+  const u = await one('SELECT id FROM my_users WHERE id=?', [req.params.id]);
+  if (!u) return res.status(404).json({ error: 'המשתמש לא נמצא' });
+  await q('UPDATE my_users SET role=? WHERE id=?', [role, req.params.id]);
+  res.json({ ok: true, role });
+});
 app.post('/api/admin/users/:id/block', auth, adminOnly, async (req, res) => {
   await q('UPDATE my_users SET is_blocked=? WHERE id=?', [req.body.blocked ? 1 : 0, req.params.id]);
   res.json({ ok: true });
