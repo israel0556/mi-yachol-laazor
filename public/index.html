@@ -331,7 +331,27 @@ async function viewHome(){
    :`<div class="empty"><div class="big">🤝</div>עוד אין עוזרים — היו הראשונים להציע עזרה<br><br><button class="btn" onclick="wantHelp()">אני רוצה לעזור</button></div>`}catch{}
 }
 function needHelp(){if(me)startPublish();else{pendingRole='seeker';openAuth('register')}}
-function wantHelp(){if(me)go('requests');else{pendingRole='helper';openAuth('register')}}
+function wantHelp(){
+ if(!me){pendingRole='helper';openAuth('register');return}
+ if(me.role==='helper'||me.role==='both'){go('requests');return}
+ /* מחובר כנעזר — הופכים לעוזר בלי הרשמה מחדש */
+ openModal(`<h3>🤝 מצטרפים לעוזרים</h3>
+ <p class="muted">בחרו איך תרצו לעזור, ותופיעו באזור ״אנשים שעוזרים״ עם כפתור וואטסאפ.</p>
+ <label>במה אתם יכולים לעזור?</label>
+ <input id="bhSkills" placeholder="למשל: תיקונים בבית, מחשבים, הרכבת רהיטים" value="${esc(me.skills||'')}">
+ <label>זמינות</label><input id="bhAvail" placeholder="למשל: ערבים וסופי שבוע" value="${esc(me.availability||'')}">
+ ${rolePayFields('helper',me.payMode||'volunteer',me.priceAmount||'',me.priceUnit||'hour')}
+ <div class="err" id="bhErr"></div>
+ <button class="btn" style="width:100%;margin-top:18px" onclick="becomeHelper()">הוספה לעוזרים 🤝</button>`);
+}
+async function becomeHelper(){
+ try{me=await api('/api/me',{method:'PUT',body:{name:me.name,phone:me.phone||'',city:me.city||'',
+   areas:me.areas||'',skills:$('#bhSkills').value,availability:$('#bhAvail').value,bio:me.bio||'',
+   role:optVal('role')==='seeker'?'helper':(optVal('role')||'helper'),payMode:optVal('pay'),
+   priceAmount:$('#fAmount')?$('#fAmount').value:'',priceUnit:$('#fUnit')?$('#fUnit').value:'hour'}});
+  closeModal();renderNav();toast('נוספתם לעוזרים 🤝 עכשיו אנשים יכולים ליצור איתכם קשר');go('helpers');
+ }catch(e){const el=$('#bhErr');if(el){el.textContent=e.message;el.style.display='block'}else toast(e.message)}
+}
 let reqFilter={category:'',city:'',payMode:'',q:''};
 function goRequests(cat){reqFilter.category=cat||'';go('requests')}
 async function viewRequests(){
@@ -571,6 +591,7 @@ function myTab(btn,tab){$$('.tabs button').forEach(b=>b.classList.remove('on'));
   <label>טלפון נייד (ליצירת קשר בוואטסאפ) 📱</label><input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="050-1234567" dir="ltr" style="text-align:right" value="${esc(me.phone||'')}">
   <p class="small muted" style="margin-top:6px">${me.phone?'המספר נראה רק למשתמשים מחוברים.':'עוד לא מילאתם טלפון — בלעדיו אי אפשר ליצור איתכם קשר בוואטסאפ.'}</p>
   <label>עיר / אזור</label><input id="pCity" value="${esc(me.city||'')}">
+  <label>במה אני יכול לעזור?</label><input id="pSkills" value="${esc(me.skills||'')}" placeholder="למשל: תיקונים בבית, מחשבים, הרכבת רהיטים">
   <label>זמינות</label><input id="pAvail" value="${esc(me.availability||'')}" placeholder="למשל: ערבים וסופי שבוע">
   <label>כמה מילים עליי</label><textarea id="pBio" rows="3">${esc(me.bio||'')}</textarea>
   ${rolePayFields(me.role||'both',me.payMode||'',me.priceAmount||'',me.priceUnit||'hour')}
@@ -579,7 +600,7 @@ function myTab(btn,tab){$$('.tabs button').forEach(b=>b.classList.remove('on'));
 }
 async function saveProfile(){
  try{me=await api('/api/me',{method:'PUT',body:{name:$('#pName').value,phone:$('#pPhone').value,city:$('#pCity').value,
-   availability:$('#pAvail').value,bio:$('#pBio').value,areas:me.areas||'',skills:me.skills||'',
+   availability:$('#pAvail').value,bio:$('#pBio').value,areas:me.areas||'',skills:$('#pSkills')?$('#pSkills').value:(me.skills||''),
    role:optVal('role'),payMode:optVal('pay'),priceAmount:$('#fAmount')?$('#fAmount').value:'',
    priceUnit:$('#fUnit')?$('#fUnit').value:''}});
   renderNav();toast('הפרופיל נשמר 💛');viewMy();
@@ -654,12 +675,28 @@ async function viewAdmin(){
    <p class="small muted">הטקסט הזה יופיע בדף הבית מתחת לפתיחה. אם תשאיר ריק — לא יוצג כרטיס.</p>
    <textarea id="adminMsgInput" rows="4" maxlength="2000" placeholder="כתוב כאן כמה מילים לאנשים שנכנסים לאתר…">${esc(site.adminMessage||'')}</textarea>
    <button class="btn" style="margin-top:12px" onclick="saveAdminMsg()">שמירת ההודעה</button></div>
+  <div class="card" style="margin-bottom:26px;border-color:rgba(62,230,196,.5)">
+   <h3>➕ הוספת עוזר</h3>
+   <p class="small muted">מוסיף עוזר ידנית לאזור ״אנשים שעוזרים״, עם טלפון לוואטסאפ. לא צריך אימייל וסיסמה.</p>
+   <label>שם העוזר</label><input id="ahName" placeholder="למשל: דוד כהן">
+   <label>טלפון נייד (וואטסאפ) 📱</label><input id="ahPhone" type="tel" inputmode="tel" placeholder="050-1234567" dir="ltr" style="text-align:right">
+   <label>עיר / אזור</label><input id="ahCity" placeholder="למשל: אשדוד">
+   <label>במה הוא עוזר?</label><input id="ahSkills" placeholder="למשל: חשמל, אינסטלציה, הרכבת רהיטים">
+   <label>זמינות</label><input id="ahAvail" placeholder="למשל: ערבים וסופי שבוע">
+   <label>כמה מילים עליו</label><textarea id="ahBio" rows="2"></textarea>
+   ${rolePayFields('helper','volunteer','','hour')}
+   <div class="err" id="ahErr"></div>
+   <button class="btn" style="margin-top:14px" onclick="adminAddHelper()">➕ הוספת העוזר לאתר</button></div>
   <h3 style="margin:20px 0 8px">משתמשים</h3>
   ${users.map(u=>`<div class="rowline" style="cursor:default"><div class="avatar">${esc((u.name||'?')[0])}</div>
    <div style="flex:1"><b>${esc(u.name)}</b> ${u.isAdmin?'<span class="chip money">מנהל</span>':''} ${u.isBlocked?'<span class="chip vol">חסום</span>':''}
    <div class="small muted">${esc(u.email||'')} · ${esc(u.city||'')} ${u.role?'· '+(ROLE[u.role]||''):''}${u.phone?' · 📱 '+esc(u.phone):' · בלי טלפון'}</div>
    <div class="chips" style="margin-top:4px">${payChip(u)}</div></div>
    ${waBtn(u,`שלום ${u.name}, מדבר איתך מנהל האתר ״מי יכול לעזור לי״.`)}
+   <select onchange="adminRole('${u.id}',this.value)" title="תפקיד" style="width:auto;padding:8px 10px">
+    <option value="seeker" ${u.role==='seeker'?'selected':''}>🙋 נעזר</option>
+    <option value="helper" ${u.role==='helper'?'selected':''}>🤝 עוזר</option>
+    <option value="both" ${u.role==='both'||!u.role?'selected':''}>💫 שניהם</option></select>
    <button class="btn ghost small" onclick="adminBlock('${u.id}',${u.isBlocked?0:1})">${u.isBlocked?'שחרור':'חסימה'}</button>
    <button class="btn ghost small" onclick="adminMake('${u.id}',${u.isAdmin?0:1})">${u.isAdmin?'הסרת ניהול':'הפיכה למנהל'}</button></div>`).join('')}
   <h3 style="margin:26px 0 8px">דיווחים</h3>
@@ -673,6 +710,16 @@ async function viewAdmin(){
 }
 function adminErr(e){toast(e.message);if(e.locked){setAdminToken('');viewAdmin()}}
 async function saveAdminMsg(){try{await api('/api/admin/message',{method:'PUT',body:{text:$('#adminMsgInput').value}});toast('ההודעה נשמרה ותופיע בדף הבית 💛')}catch(e){adminErr(e)}}
+async function adminAddHelper(){
+ try{const d=await api('/api/admin/helpers',{method:'POST',body:{name:$('#ahName').value,phone:$('#ahPhone').value,
+   city:$('#ahCity').value,skills:$('#ahSkills').value,availability:$('#ahAvail').value,bio:$('#ahBio').value,
+   role:optVal('role')==='seeker'?'helper':(optVal('role')||'helper'),payMode:optVal('pay')||'volunteer',
+   priceAmount:$('#fAmount')?$('#fAmount').value:'',priceUnit:$('#fUnit')?$('#fUnit').value:'hour'}});
+  toast('העוזר '+d.user.name+' נוסף לאתר 🤝');viewAdmin();
+ }catch(e){const el=$('#ahErr');if(el){el.textContent=e.message;el.style.display='block'}adminErr(e)}
+}
+async function adminRole(id,role){try{await api(`/api/admin/users/${id}/role`,{method:'POST',body:{role}});
+ toast(role==='seeker'?'המשתמש סומן כנעזר 🙋':'המשתמש סומן כעוזר ומופיע בעוזרים 🤝');viewAdmin()}catch(e){adminErr(e)}}
 async function adminBlock(id,b){try{await api(`/api/admin/users/${id}/block`,{method:'POST',body:{blocked:!!b}});viewAdmin()}catch(e){adminErr(e)}}
 async function adminMake(id,a){try{await api(`/api/admin/users/${id}/admin`,{method:'POST',body:{admin:!!a}});viewAdmin()}catch(e){adminErr(e)}}
 async function adminCloseReport(id){try{await api(`/api/admin/reports/${id}/close`,{method:'POST'});viewAdmin()}catch(e){adminErr(e)}}
