@@ -22,6 +22,9 @@ nav.main button:hover,nav.main button.on{color:#1a1206;background:linear-gradien
 .btn{border:0;border-radius:999px;padding:11px 22px;font-weight:800;font-size:1rem;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#241300;box-shadow:0 8px 26px rgba(255,160,60,.35);transition:transform .2s}
 .btn:hover{transform:translateY(-2px)}.btn.ghost{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--line);box-shadow:none}
 .btn.small{padding:8px 16px;font-size:.92rem}
+.btn.wa{background:linear-gradient(135deg,#2ee06f,#1eb856);color:#062b14;box-shadow:0 8px 26px rgba(37,211,102,.35);display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn.wa:hover{transform:translateY(-2px)}
+.notice{background:rgba(37,211,102,.13);border:1px solid rgba(37,211,102,.45);border-radius:18px;padding:16px 18px;margin:18px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .avatar{width:38px;height:38px;border-radius:50%;border:2px solid var(--gold);background:linear-gradient(135deg,#2b3a7a,#7a3b8f);display:grid;place-items:center;font-weight:900;cursor:pointer;flex:none}
 .badge{background:#ff5470;color:#fff;border-radius:999px;font-size:.7rem;padding:1px 7px;font-weight:800}
 .bottomnav{display:none}
@@ -127,17 +130,24 @@ function reqPayChip(r){
  return r.budget?`<span class="chip money">💰 ${esc(r.budget)}</span>`:''}
 const STATUS={open:'פתוחה',in_progress:'בטיפול',completed:'הושלמה'};
 function stars(n){return n?`<span class="stars">${'★'.repeat(Math.round(n))}${'☆'.repeat(5-Math.round(n))}</span> ${n}`:'<span class="muted">עוד בלי דירוג</span>'}
+/* כפתור וואטסאפ — רק למחוברים, רק כשיש טלפון, לא לעצמי */
+function waBtn(u,text,label,style){
+ if(!me||!u||!u.phone||me.id===u.id)return '';
+ const msg=text||`שלום ${u.name||''}, ראיתי אותך באתר ״מי יכול לעזור לי״ ואשמח לדבר על עזרה.`;
+ return `<a class="btn wa small" style="${style||''}" target="_blank" rel="noopener" onclick="event.stopPropagation()" href="https://wa.me/${esc(u.phone)}?text=${encodeURIComponent(msg)}">💬 ${label||'וואטסאפ'}</a>`}
 function helperCard(u){return `<article class="card">
 <div style="display:flex;gap:13px;align-items:center"><div class="avatar" style="width:54px;height:54px;font-size:1.4rem">${esc((u.name||'?')[0])}</div>
 <div><h3>${esc(u.name)}</h3><div class="small muted">${esc(u.city||'כל הארץ')} · ${stars(u.rating)} · ${u.completed||0} משימות שהושלמו</div></div></div>
 <div class="chips">${u.role?`<span class="chip">${ROLE[u.role]||''}</span>`:''}${payChip(u)}${u.availability?`<span class="chip gray">🕐 ${esc(u.availability)}</span>`:''}</div>
 ${u.bio?`<p class="muted small">${esc(u.bio)}</p>`:''}
-<button class="btn ghost small" style="margin-top:auto" onclick="openUser('${u.id}')">צפייה בפרופיל</button></article>`}
+<div style="display:flex;gap:9px;margin-top:auto;flex-wrap:wrap"><button class="btn ghost small" style="flex:1" onclick="openUser('${u.id}')">צפייה בפרופיל</button>
+${waBtn(u,`שלום ${u.name}, ראיתי אותך באתר ״מי יכול לעזור לי״${u.skills?' בתחום '+u.skills:''} ואשמח לעזרה.`,'וואטסאפ','flex:1')}</div></article>`}
 function reqCard(r){return `<article class="card">
 <div class="chips"><span class="chip">${r.category?esc(r.category.icon+' '+r.category.name):''}</span>${reqPayChip(r)}<span class="chip gray">${STATUS[r.status]||r.status}</span></div>
 <h3>${esc(r.title)}</h3><p class="muted small">${esc((r.description||'').slice(0,130))}</p>
 <div class="small muted">📍 ${esc(r.city||'כל הארץ')}${r.neededDate?' · 📅 '+esc(r.neededDate):''} · ${r.offersCount||0} הצעות · מאת ${esc(r.owner?r.owner.name:'')}</div>
-<button class="btn small" style="margin-top:auto" onclick="openRequest('${r.id}')">אני יכול לעזור</button></article>`}
+<div style="display:flex;gap:9px;margin-top:auto;flex-wrap:wrap"><button class="btn small" style="flex:1" onclick="openRequest('${r.id}')">אני יכול לעזור</button>
+${waBtn(r.owner,`שלום ${r.owner?r.owner.name:''}, ראיתי את בקשת העזרה שלך ״${r.title}״ באתר ״מי יכול לעזור לי״ ואשמח לעזור.`,'וואטסאפ','flex:1')}</div></article>`}
 function renderNav(){
  const items=[['home','🏠','בית'],['requests','📋','בקשות'],['helpers','🤝','עוזרים']];
  if(me){items.push(['my','⭐','האזור שלי'],['messages','💬','הודעות'+(unread?` <span class="badge">${unread}</span>`:'')]);
@@ -285,6 +295,8 @@ function openAuth(mode){
  <label>שם</label><input id="aName" autocomplete="name">
  <label>אימייל</label><input id="aEmail" type="email" autocomplete="email">
  <label>סיסמה (6 תווים לפחות)</label><input id="aPass" type="password" autocomplete="new-password">
+ <label>טלפון נייד (ליצירת קשר בוואטסאפ) 📱</label><input id="aPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="050-1234567" dir="ltr" style="text-align:right">
+ <p class="small muted" style="margin-top:6px">המספר יוצג רק למשתמשים מחוברים, כדי שיוכלו ליצור איתכם קשר בוואטסאפ.</p>
  <label>עיר / אזור</label><input id="aCity" placeholder="למשל: אשדוד">
  ${rolePayFields(pendingRole||'both','','','hour')}
  <button class="btn" style="width:100%;margin-top:20px" onclick="doRegister()">הרשמה</button>
@@ -292,8 +304,11 @@ function openAuth(mode){
 }
 function authError(e){const el=$('#authErr');el.textContent=e.message;el.style.display='block'}
 async function doRegister(){
+ const ph=$('#aPhone').value.replace(/\D/g,'');
+ if(!/^(0(5|7)\d{8}|972(5|7)\d{8}|0[23489]\d{7}|972[23489]\d{7})$/.test(ph))
+  return authError(new Error('מלאו מספר טלפון ישראלי תקין, למשל 050-1234567'));
  try{const d=await api('/api/auth/register',{method:'POST',body:{name:$('#aName').value,email:$('#aEmail').value,
-  password:$('#aPass').value,city:$('#aCity').value,role:optVal('role'),payMode:optVal('pay'),
+  password:$('#aPass').value,phone:$('#aPhone').value,city:$('#aCity').value,role:optVal('role'),payMode:optVal('pay'),
   priceAmount:$('#fAmount')?$('#fAmount').value:'',priceUnit:$('#fUnit')?$('#fUnit').value:''}});
   token=d.token;localStorage.setItem('my_token',token);me=d.user;closeModal();await refreshMe();renderNav();
   toast('ברוכים הבאים למעגל 💛');go(me.role==='helper'?'requests':'home');
@@ -363,10 +378,12 @@ async function openRequest(id){
   ${r.image?`<img src="${r.image}" style="border-radius:16px;margin:14px 0">`:''}
   <p class="small muted">📍 ${esc(r.city||'כל הארץ')}${r.neededDate?' · 📅 '+esc(r.neededDate):''}<br>
   מאת <b>${esc(r.owner?r.owner.name:'')}</b> ${r.owner?stars(r.owner.rating):''}</p>
+  ${waBtn(r.owner,`שלום ${r.owner?r.owner.name:''}, ראיתי את בקשת העזרה שלך ״${r.title}״ באתר ״מי יכול לעזור לי״ ואשמח לעזור.`,'וואטסאפ למבקש העזרה','margin-top:12px')}
   <h4 style="margin:18px 0 8px">הצעות (${r.offers.length})</h4>
   ${r.offers.length?r.offers.map(o=>`<div class="rowline" style="cursor:default"><div class="avatar">${esc((o.user?o.user.name:'?')[0])}</div>
     <div style="flex:1"><b>${esc(o.user?o.user.name:'')}</b> ${o.user?stars(o.user.rating):''}
     ${o.message?`<div class="small muted">${esc(o.message)}${o.price?' · 💰 '+esc(o.price):''}${o.availability?' · 🕐 '+esc(o.availability):''}</div>`:''}</div>
+    ${waBtn(o.user,`שלום ${o.user?o.user.name:''}, תודה על הצעת העזרה שלך לבקשה ״${r.title}״ באתר ״מי יכול לעזור לי״.`)}
     ${mine&&r.status==='open'?`<button class="btn small" onclick="chooseOffer('${r.id}','${o.id}')">בחירה</button>`:''}
     ${o.status==='chosen'?'<span class="chip">נבחרה ✓</span>':''}</div>`).join('')
    :'<p class="muted small">עוד אין הצעות — היו הראשונים לעזור 💛</p>'}
@@ -410,6 +427,8 @@ async function openUser(id){
   <div><h3>${esc(u.name)}</h3><div class="small muted">📍 ${esc(u.city||'כל הארץ')} · ${stars(u.rating)} (${u.ratingsCount||0}) · ${u.completed||0} משימות שהושלמו</div></div></div>
   <div class="chips" style="margin:14px 0">${u.role?`<span class="chip">${ROLE[u.role]||''}</span>`:''}${payChip(u)}${u.availability?`<span class="chip gray">🕐 ${esc(u.availability)}</span>`:''}</div>
   ${u.bio?`<p class="muted">${esc(u.bio)}</p>`:''}
+  ${waBtn(u,`שלום ${u.name}, ראיתי אותך באתר ״מי יכול לעזור לי״${u.skills?' בתחום '+u.skills:''} ואשמח לעזרה.`,'שליחת וואטסאפ','margin-top:14px;padding:12px 26px;font-size:1rem')}
+  ${!me?'<p class="small muted" style="margin-top:12px">📱 התחברו כדי לראות טלפון וליצור קשר בוואטסאפ.</p>':''}
   ${u.reviews&&u.reviews.length?`<h4 style="margin:18px 0 6px">חוות דעת</h4>`+u.reviews.map(r=>`<div class="rowline" style="cursor:default"><div><span class="stars">${'★'.repeat(r.stars)}</span> ${esc(r.review||'')}<div class="small muted">מאת ${esc(r.from_name)}</div></div></div>`).join(''):''}
   ${me&&me.id!==u.id?`<p class="small" style="margin-top:16px"><a href="#" onclick="reportTarget('user','${u.id}');return false" class="muted">🚩 דיווח</a> · <a href="#" onclick="blockUser('${u.id}');return false" class="muted">🚫 חסימה</a></p>`:''}`);
  }catch(e){openModal(`<h3>אופס</h3><p class="muted">${esc(e.message)}</p>`)}
@@ -423,11 +442,13 @@ async function viewMy(){
   <div class="chips" style="margin-top:8px">${me.role?`<span class="chip">${ROLE[me.role]||''}</span>`:''}${payChip(me)}${me.isAdmin?'<span class="chip money">🛡️ מנהל</span>':''}</div>
   <div class="small muted" style="margin-top:6px">${stars(me.rating)} · ${me.completed||0} משימות שהושלמו · 📍 ${esc(me.city||'')}</div></div>
   <button class="btn ghost small" onclick="logout()">יציאה</button></div>
+ ${!me.phone?`<div class="notice"><span style="font-size:1.6rem">📱</span><div style="flex:1"><b>השלימו מספר טלפון</b><div class="small muted">כדי שאנשים יוכלו ליצור איתכם קשר בוואטסאפ. המספר נראה רק למשתמשים מחוברים.</div></div>
+ <button class="btn wa small" onclick="myTab(document.getElementById('profileTabBtn'),'profile')">הוספת טלפון</button></div>`:''}
  <div class="tabs" style="margin-top:30px">
   <button class="on" onclick="myTab(this,'reqs')">הבקשות שלי</button>
   <button onclick="myTab(this,'received')">הצעות שקיבלתי</button>
   <button onclick="myTab(this,'sent')">הצעות ששלחתי</button>
-  <button onclick="myTab(this,'profile')">הפרופיל שלי</button></div>
+  <button id="profileTabBtn" onclick="myTab(this,'profile')">הפרופיל שלי</button></div>
  <div id="myBody"><div class="empty">טוען…</div></div></div>`;
  window._my=await api('/api/my').catch(()=>({requests:[],offersReceived:[],offersSent:[]}));
  myTab(document.querySelector('.tabs button'),'reqs');
@@ -436,6 +457,7 @@ function myTab(btn,tab){$$('.tabs button').forEach(b=>b.classList.remove('on'));
  const d=window._my||{requests:[],offersReceived:[],offersSent:[]};
  const offerRow=o=>`<div class="rowline" onclick="openRequest('${o.requestId}')"><div style="flex:1">
   <b>${esc(o.requestTitle)}</b><div class="small muted">${esc(o.user?o.user.name:'')} · ${esc(o.message||'')}${o.price?' · 💰 '+esc(o.price):''}</div></div>
+  ${waBtn(o.user,`שלום ${o.user?o.user.name:''}, לגבי הצעת העזרה לבקשה ״${o.requestTitle}״ באתר ״מי יכול לעזור לי״.`)}
   <span class="chip gray">${o.status==='chosen'?'נבחרה ✓':o.status==='rejected'?'לא נבחרה':'ממתינה'}</span></div>`;
  if(tab==='reqs')$('#myBody').innerHTML=d.requests.length?`<div class="grid cards">${d.requests.map(reqCard).join('')}</div>`
   :`<div class="empty"><div class="big">🌱</div>עוד לא פרסמתם בקשה.<br><br><button class="btn" onclick="startPublish()">פרסום בקשת עזרה</button></div>`;
@@ -443,6 +465,8 @@ function myTab(btn,tab){$$('.tabs button').forEach(b=>b.classList.remove('on'));
  if(tab==='sent')$('#myBody').innerHTML=d.offersSent.length?d.offersSent.map(offerRow).join(''):'<div class="empty">עוד לא שלחתם הצעות — <a href="#" onclick="go(\'requests\');return false" style="color:var(--gold);font-weight:800">ראו בקשות פתוחות</a></div>';
  if(tab==='profile')$('#myBody').innerHTML=`<div class="card" style="max-width:640px">
   <label>שם</label><input id="pName" value="${esc(me.name)}">
+  <label>טלפון נייד (ליצירת קשר בוואטסאפ) 📱</label><input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="050-1234567" dir="ltr" style="text-align:right" value="${esc(me.phone||'')}">
+  <p class="small muted" style="margin-top:6px">${me.phone?'המספר נראה רק למשתמשים מחוברים.':'עוד לא מילאתם טלפון — בלעדיו אי אפשר ליצור איתכם קשר בוואטסאפ.'}</p>
   <label>עיר / אזור</label><input id="pCity" value="${esc(me.city||'')}">
   <label>זמינות</label><input id="pAvail" value="${esc(me.availability||'')}" placeholder="למשל: ערבים וסופי שבוע">
   <label>כמה מילים עליי</label><textarea id="pBio" rows="3">${esc(me.bio||'')}</textarea>
@@ -451,7 +475,7 @@ function myTab(btn,tab){$$('.tabs button').forEach(b=>b.classList.remove('on'));
   <button class="btn" style="margin-top:18px" onclick="saveProfile()">שמירת הפרופיל</button></div>`;
 }
 async function saveProfile(){
- try{me=await api('/api/me',{method:'PUT',body:{name:$('#pName').value,city:$('#pCity').value,
+ try{me=await api('/api/me',{method:'PUT',body:{name:$('#pName').value,phone:$('#pPhone').value,city:$('#pCity').value,
    availability:$('#pAvail').value,bio:$('#pBio').value,areas:me.areas||'',skills:me.skills||'',
    role:optVal('role'),payMode:optVal('pay'),priceAmount:$('#fAmount')?$('#fAmount').value:'',
    priceUnit:$('#fUnit')?$('#fUnit').value:''}});
@@ -463,7 +487,7 @@ async function viewMessages(){
  $('#app').innerHTML=`<div class="page"><div class="kicker">💬 הודעות</div><h2>השיחות שלי</h2><div id="convList"><div class="empty">טוען…</div></div></div>`;
  try{const cs=await api('/api/conversations');
   unread=cs.reduce((a,c)=>a+(c.unread||0),0);renderNav();
-  $('#convList').innerHTML=cs.length?cs.map(c=>`<div class="rowline" onclick="openChat('${c.id}','${esc(c.other?c.other.name:'')}','${esc(c.requestTitle)}')">
+  $('#convList').innerHTML=cs.length?cs.map(c=>`<div class="rowline" onclick="openChat('${c.id}','${esc(c.other?c.other.name:'')}','${esc(c.requestTitle)}','${esc(c.other?c.other.phone||'':'')}')">
    <div class="avatar">${esc((c.other?c.other.name:'?')[0])}</div>
    <div style="flex:1"><b>${esc(c.other?c.other.name:'')}</b> <span class="small muted">· ${esc(c.requestTitle)}</span>
    <div class="small muted">${esc(c.lastMessage?c.lastMessage.text:'עוד אין הודעות — אמרו שלום 👋')}</div></div>
@@ -471,8 +495,9 @@ async function viewMessages(){
   :'<div class="empty"><div class="big">💬</div>עוד אין שיחות. שיחה נפתחת כשבוחרים הצעת עזרה.</div>';
  }catch(e){$('#convList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
 }
-async function openChat(id,name,title){
+async function openChat(id,name,title,phone){
  openModal(`<h3>${esc(name)}</h3><p class="small muted">${esc(title)}</p>
+ ${phone?waBtn({name,phone},`שלום ${name}, לגבי ״${title}״ באתר ״מי יכול לעזור לי״.`,'המשך בוואטסאפ','margin:10px 0'):''}
  <div class="chatbox" id="chatBox">טוען…</div>
  <div style="display:flex;gap:9px;margin-top:14px"><input id="chatInput" placeholder="כתבו הודעה…" onkeydown="if(event.key==='Enter')sendChat('${id}')">
  <button class="btn" onclick="sendChat('${id}')">שליחה</button></div>`);
@@ -500,8 +525,9 @@ async function viewAdmin(){
   <h3 style="margin:20px 0 8px">משתמשים</h3>
   ${users.map(u=>`<div class="rowline" style="cursor:default"><div class="avatar">${esc((u.name||'?')[0])}</div>
    <div style="flex:1"><b>${esc(u.name)}</b> ${u.isAdmin?'<span class="chip money">מנהל</span>':''} ${u.isBlocked?'<span class="chip vol">חסום</span>':''}
-   <div class="small muted">${esc(u.email||'')} · ${esc(u.city||'')} ${u.role?'· '+(ROLE[u.role]||''):''}</div>
+   <div class="small muted">${esc(u.email||'')} · ${esc(u.city||'')} ${u.role?'· '+(ROLE[u.role]||''):''}${u.phone?' · 📱 '+esc(u.phone):' · בלי טלפון'}</div>
    <div class="chips" style="margin-top:4px">${payChip(u)}</div></div>
+   ${waBtn(u,`שלום ${u.name}, מדבר איתך מנהל האתר ״מי יכול לעזור לי״.`)}
    <button class="btn ghost small" onclick="adminBlock('${u.id}',${u.isBlocked?0:1})">${u.isBlocked?'שחרור':'חסימה'}</button>
    <button class="btn ghost small" onclick="adminMake('${u.id}',${u.isAdmin?0:1})">${u.isAdmin?'הסרת ניהול':'הפיכה למנהל'}</button></div>`).join('')}
   <h3 style="margin:26px 0 8px">דיווחים</h3>
