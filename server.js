@@ -75,6 +75,7 @@ async function publicUser(u, withEmail, withPhone) {
   const s = await userStats(u.id);
   return { id: u.id, name: u.name, city: u.city, areas: u.areas, skills: u.skills,
     availability: u.availability, bio: u.bio, isAdmin: !!u.is_admin, hasPhone: !!u.phone,
+    showInHelpers: u.show_in_helpers == null ? !u.is_admin : !!Number(u.show_in_helpers),
     role: u.role || '', payMode: u.pay_mode || '', priceAmount: u.price_amount || '', priceUnit: u.price_unit || '',
     ...(withEmail ? { email: u.email, phone: u.phone || '' } : {}),
     ...(!withEmail && withPhone && u.phone ? { phone: u.phone } : {}), ...s };
@@ -118,11 +119,12 @@ app.post('/api/auth/register', async (req, res) => {
   const role = ['seeker','helper','both'].includes(req.body.role) ? req.body.role : '';
   const payMode = ['paid','volunteer','both'].includes(req.body.payMode) ? req.body.payMode : '';
   const priceUnit = ['hour','task'].includes(req.body.priceUnit) ? req.body.priceUnit : '';
-  await q(`INSERT INTO my_users (id,name,email,pass_salt,pass_hash,city,skills,role,pay_mode,price_amount,price_unit,phone,is_admin,created_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  const isAdmin = Number(count.c) === 0 ? 1 : 0;
+  await q(`INSERT INTO my_users (id,name,email,pass_salt,pass_hash,city,skills,role,pay_mode,price_amount,price_unit,phone,is_admin,show_in_helpers,created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [u.id, name, email, salt, hashPass(pass, salt), clean(req.body.city, 60), clean(req.body.skills, 300),
      role, payMode, payMode === 'volunteer' ? '' : clean(req.body.priceAmount, 40), priceUnit,
-     phone, Number(count.c) === 0 ? 1 : 0, now()]);
+     phone, isAdmin, isAdmin ? 0 : 1, now()]);
   const full = await one('SELECT * FROM my_users WHERE id=?', [u.id]);
   res.json({ token: makeToken(full), user: await publicUser(full, true) });
 });
@@ -143,15 +145,23 @@ app.put('/api/me', auth, async (req, res) => {
   const role = ['seeker','helper','both'].includes(req.body.role) ? req.body.role : (req.user.role || '');
   const payMode = ['paid','volunteer','both'].includes(req.body.payMode) ? req.body.payMode : (req.user.pay_mode || '');
   const priceUnit = ['hour','task'].includes(req.body.priceUnit) ? req.body.priceUnit : (req.user.price_unit || '');
-  await q('UPDATE my_users SET name=?, city=?, areas=?, skills=?, availability=?, bio=?, role=?, pay_mode=?, price_amount=?, price_unit=?, phone=? WHERE id=?',
+  const showInHelpers = req.body.showInHelpers == null
+    ? (req.user.show_in_helpers == null ? null : Number(req.user.show_in_helpers))
+    : (req.body.showInHelpers === true || req.body.showInHelpers === 1 || req.body.showInHelpers === '1' ? 1 : 0);
+  await q('UPDATE my_users SET name=?, city=?, areas=?, skills=?, availability=?, bio=?, role=?, pay_mode=?, price_amount=?, price_unit=?, phone=?, show_in_helpers=? WHERE id=?',
     [clean(req.body.name, 80) || req.user.name, clean(req.body.city, 60), clean(req.body.areas, 200),
      clean(req.body.skills, 300), clean(req.body.availability, 120), clean(req.body.bio, 600),
-     role, payMode, payMode === 'volunteer' ? '' : clean(req.body.priceAmount, 40), priceUnit, phone, req.user.id]);
+     role, payMode, payMode === 'volunteer' ? '' : clean(req.body.priceAmount, 40), priceUnit, phone, showInHelpers, req.user.id]);
   res.json(await publicUser(await one('SELECT * FROM my_users WHERE id=?', [req.user.id]), true));
 });
 app.get('/api/helpers', async (req, res) => {
   const me = await maybeAuth(req);
-  const rows = await q("SELECT * FROM my_users WHERE is_blocked=0 AND COALESCE(is_admin,0)=0 AND (role='helper' OR role='both' OR role='' OR role IS NULL) ORDER BY created_at DESC LIMIT 60");
+  /* מי שרוצה לעזור וסימן להציג — כולל מנהל שבחר להצטרף כעוזר.
+     מנהל קיים שלא סימן (show_in_helpers ריק) נשאר מוסתר. */
+  const rows = await q(`SELECT * FROM my_users WHERE is_blocked=0
+    AND (role='helper' OR role='both' OR role='' OR role IS NULL)
+    AND COALESCE(show_in_helpers, CASE WHEN COALESCE(is_admin,0)=1 THEN 0 ELSE 1 END)=1
+    ORDER BY created_at DESC LIMIT 60`);
   res.json(await Promise.all(rows.map(u => publicUser(u, false, !!me))));
 });
 app.get('/api/users/:id', async (req, res) => {
@@ -404,12 +414,12 @@ app.post('/api/admin/helpers', auth, adminOnly, async (req, res) => {
   const priceUnit = ['hour', 'task'].includes(req.body.priceUnit) ? req.body.priceUnit : 'hour';
   const salt = crypto.randomBytes(16).toString('hex');
   const id = uid();
-  await q(`INSERT INTO my_users (id,name,email,pass_salt,pass_hash,city,areas,skills,availability,bio,role,pay_mode,price_amount,price_unit,phone,is_admin,created_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  await q(`INSERT INTO my_users (id,name,email,pass_salt,pass_hash,city,areas,skills,availability,bio,role,pay_mode,price_amount,price_unit,phone,is_admin,show_in_helpers,created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [id, name, email, salt, hashPass(crypto.randomBytes(24).toString('hex'), salt),
      clean(req.body.city, 60), clean(req.body.areas, 200), clean(req.body.skills, 300),
      clean(req.body.availability, 120), clean(req.body.bio, 600), role, payMode,
-     payMode === 'volunteer' ? '' : clean(req.body.priceAmount, 40), priceUnit, phone, 0, now()]);
+     payMode === 'volunteer' ? '' : clean(req.body.priceAmount, 40), priceUnit, phone, 0, 1, now()]);
   const full = await one('SELECT * FROM my_users WHERE id=?', [id]);
   res.json({ ok: true, user: await publicUser(full, true) });
 });
@@ -419,7 +429,10 @@ app.post('/api/admin/users/:id/role', auth, adminOnly, async (req, res) => {
   if (!role) return res.status(400).json({ error: 'תפקיד לא תקין' });
   const u = await one('SELECT id FROM my_users WHERE id=?', [req.params.id]);
   if (!u) return res.status(404).json({ error: 'המשתמש לא נמצא' });
-  await q('UPDATE my_users SET role=? WHERE id=?', [role, req.params.id]);
+  if (role === 'helper' || role === 'both')
+    await q('UPDATE my_users SET role=?, show_in_helpers=1 WHERE id=?', [role, req.params.id]);
+  else
+    await q('UPDATE my_users SET role=? WHERE id=?', [role, req.params.id]);
   res.json({ ok: true, role });
 });
 app.post('/api/admin/users/:id/block', auth, adminOnly, async (req, res) => {

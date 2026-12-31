@@ -109,6 +109,9 @@ const MIGRATIONS = [
   "ALTER TABLE my_requests ADD COLUMN IF NOT EXISTS pay_mode TEXT NOT NULL DEFAULT ''",
   // טלפון ליצירת קשר בוואטסאפ (חובה בהרשמה חדשה, ותיקים משלימים בפרופיל)
   "ALTER TABLE my_users ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT ''",
+  // הצגה ב״אנשים שעוזרים״: 1=להציג, 0=להסתיר, NULL=ברירת מחדל
+  // (משתמש רגיל מוצג, מנהל קיים מוסתר עד שיבחר להצטרף כעוזר)
+  "ALTER TABLE my_users ADD COLUMN IF NOT EXISTS show_in_helpers INTEGER",
 ];
 async function init() {
   for (const s of SCHEMA) await q(s);
