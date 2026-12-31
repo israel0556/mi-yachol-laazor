@@ -173,6 +173,27 @@ function waBtn(u,text,label,style){
  if(!me||!u||!u.phone||me.id===u.id)return '';
  const msg=text||`שלום ${u.name||''}, ראיתי אותך באתר ״מי יכול לעזור לי״ ואשמח לדבר על עזרה.`;
  return `<a class="btn wa small" style="${style||''}" target="_blank" rel="noopener" onclick="event.stopPropagation()" href="https://wa.me/${esc(u.phone)}?text=${encodeURIComponent(msg)}">💬 ${label||'וואטסאפ'}</a>`}
+function fmtPhone(ph){const d=String(ph||'').replace(/\D/g,'');const local=d.startsWith('972')?'0'+d.slice(3):d;
+ return local.length===10?local.slice(0,3)+'-'+local.slice(3,6)+'-'+local.slice(6):local}
+function goCompletePhone(){closeModal();go('my');setTimeout(()=>{const b=document.getElementById('profileTabBtn');if(b)myTab(b,'profile')},350)}
+/* תיבת יצירת קשר בולטת בפרטים: טלפון + וואטסאפ + חיוג, או הסבר למה אין */
+function contactBox(u,msg,title){
+ if(!u)return '';
+ const head=`<div style="font-weight:900;margin-bottom:8px">📞 ${title||'יצירת קשר'}</div>`;
+ const box=inner=>`<div class="notice" style="display:block;margin:16px 0">${head}${inner}</div>`;
+ if(!me)return box(`<p class="small muted" style="margin-bottom:10px">הטלפון של ${esc(u.name)} נראה רק למשתמשים מחוברים.</p>
+  <button class="btn wa small" onclick="openAuth('login')">התחברות כדי לראות טלפון ולשלוח הודעה</button>`);
+ if(me.id===u.id){
+   const own=me.phone||u.phone;
+   return box(own?`<div style="font-size:1.25rem;font-weight:950" dir="ltr">${esc(fmtPhone(own))}</div>
+    <p class="small muted">זה המספר שלך — ככה אנשים מחוברים רואים אותו ויוצרים איתך קשר.</p>`
+   :`<p class="small muted" style="margin-bottom:10px">עוד לא השלמת טלפון, אז אנשים לא יכולים ליצור איתך קשר בוואטסאפ.</p>
+    <button class="btn wa small" onclick="goCompletePhone()">השלמת טלפון עכשיו</button>`)}
+ if(!u.phone)return box(`<p class="small muted">📱 ${esc(u.name)} עוד לא השלים מספר טלפון, אז אי אפשר לשלוח לו הודעת וואטסאפ כרגע.</p>`);
+ return box(`<div style="font-size:1.35rem;font-weight:950;letter-spacing:.5px" dir="ltr">${esc(fmtPhone(u.phone))}</div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
+  <a class="btn wa" style="flex:1;min-width:180px" target="_blank" rel="noopener" href="https://wa.me/${esc(u.phone)}?text=${encodeURIComponent(msg||'')}">💬 שלח הודעה בוואטסאפ</a>
+  <a class="btn ghost" style="flex:1;min-width:130px;text-align:center" href="tel:+${esc(u.phone)}">📞 חיוג</a></div>`)}
 function helperCard(u){return `<article class="card">
 <div style="display:flex;gap:13px;align-items:center"><div class="avatar" style="width:54px;height:54px;font-size:1.4rem">${esc((u.name||'?')[0])}</div>
 <div><h3>${esc(u.name)}</h3><div class="small muted">${esc(u.city||'כל הארץ')} · ${stars(u.rating)} · ${u.completed||0} משימות שהושלמו</div></div></div>
@@ -214,14 +235,19 @@ addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFr
 async function viewHome(){
  $('#app').innerHTML=`
  <section class="scene layer first" style="z-index:1"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/hero-network.jpg)"></div><div class="veil"></div>
-  <div class="inner"><div class="kicker reveal">✨ עידן הבינה המלאכותית — אבל העזרה אנושית</div>
-  <h1 class="reveal">צריכים עזרה?<br><span class="hl">יש מי שיכול לעזור.</span></h1>
+  <div class="inner"><h1 class="reveal">צריכים עזרה?<br><span class="hl">יש מי שיכול לעזור.</span></h1>
   <p class="lead reveal">מוצאים אנשים שיכולים לעזור לכם במשימות הקטנות והגדולות של החיים — בכסף או בהתנדבות, קרוב לבית.</p>
   <div class="cta-row reveal"><button class="btn" onclick="needHelp()">🙋 אני צריך עזרה</button>
   <button class="btn ghost" onclick="wantHelp()">🤝 אני רוצה לעזור</button></div>
   <div class="scrollhint">גללו למטה ↓ הסיפור מתחיל</div></div></section>
+ <section class="block layer alt" id="adminMsgSection" style="z-index:2;display:none"><div class="inner">
+  <div class="card reveal in" style="max-width:820px;margin:0 auto;text-align:center;border-color:rgba(255,205,120,.5)">
+   <div class="kicker">💛 כמה מילים מהמנהל</div>
+   <p id="adminMsgText" style="font-size:1.2rem;white-space:pre-line;margin:10px 0"></p>
+   <div class="small muted" id="adminMsgName"></div></div>
+ </div></section>
 
- <section class="scene layer" style="z-index:2"><div class="bgimg" data-parallax="0.2" style="background-image:url(img/robot-help.jpg)"></div><div class="veil"></div>
+ <section class="scene layer" style="z-index:3"><div class="bgimg" data-parallax="0.2" style="background-image:url(img/robot-help.jpg)"></div><div class="veil"></div>
   <div class="inner"><div class="story-num reveal">01</div>
   <h2 class="reveal">מישהו צריך עזרה.<br>מישהו אחר בדיוק יכול.</h2>
   <p class="sub reveal">תיקון בבית, מחשב תקוע, הרכבת ארון, לימוד, שליחות — מפרסמים בקשה, והמערכת מחברת בין האנשים הנכונים.</p>
@@ -231,31 +257,36 @@ async function viewHome(){
    <div class="step reveal"><div class="n">3</div><h3>מתחברים ומשלימים</h3><p class="muted">מדברים בצ'אט פנימי, המשימה מתבצעת, ומדרגים זה את זה.</p></div>
   </div></div></section>
 
- <section class="block layer" style="z-index:3"><div class="bgimg" data-parallax="0.15" style="background-image:url(img/chip-city.jpg)"></div><div class="veil"></div>
-  <div class="inner"><div class="kicker reveal">🤖 כל הדברים שאפשר לעזור בהם</div>
+ <section class="block layer" style="z-index:4"><div class="bgimg" data-parallax="0.15" style="background-image:url(img/chip-city.jpg)"></div><div class="veil"></div>
+  <div class="inner"><div class="kicker reveal">🧰 כל הדברים שאפשר לעזור בהם</div>
   <h2 class="reveal">במה אפשר לעזור?</h2>
-  <p class="sub reveal">מהברגה קטנה ועד בינה מלאכותית ואתרים — בחרו קטגוריה וראו בקשות פתוחות.</p>
+  <p class="sub reveal">מהברגה קטנה ועד בניית אתרים — בחרו קטגוריה וראו בקשות פתוחות.</p>
   <div class="grid cats" id="homeCats"><div class="empty">טוען קטגוריות…</div></div></div></section>
 
- <section class="block layer alt" style="z-index:4"><div class="inner">
+ <section class="block layer alt" style="z-index:5"><div class="inner">
   <div class="kicker reveal">📋 עכשיו באתר</div><h2 class="reveal">בקשות אחרונות</h2>
   <div id="homeReqs"><div class="empty">טוען בקשות…</div></div>
   <div style="text-align:center;margin-top:28px"><button class="btn ghost" onclick="go('requests')">כל הבקשות ←</button></div>
  </div></section>
 
- <section class="block layer" style="z-index:5"><div class="inner">
+ <section class="block layer" style="z-index:6"><div class="inner">
   <div class="kicker reveal">🤝 האנשים</div><h2 class="reveal">אנשים שעוזרים</h2>
   <div id="homeHelpers"><div class="empty">טוען עוזרים…</div></div>
  </div></section>
 
- <section class="scene layer" style="z-index:6"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/handshake-globe.jpg)"></div><div class="veil"></div>
+ <section class="scene layer" style="z-index:7"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/handshake-globe.jpg)"></div><div class="veil"></div>
   <div class="inner" style="text-align:center"><div class="story-num reveal">💛</div>
   <h2 class="reveal" style="font-size:clamp(2.2rem,6.5vw,4.4rem)">לפעמים כל מה שצריך<br>הוא אדם אחד שיעזור.</h2>
   <p class="lead reveal" style="margin-inline:auto">הצטרפו למעגל — פרסמו בקשה, או היו האדם הזה בשביל מישהו אחר.</p>
   <div class="cta-row reveal" style="justify-content:center"><button class="btn" onclick="needHelp()">פרסום בקשת עזרה</button>
   <button class="btn ghost" onclick="wantHelp()">הצטרפות למעגל העוזרים</button></div></div></section>
- <footer class="layer" style="z-index:7">מי יכול לעזור לי · צריכים עזרה? תמיד יש מישהו שיכול לעזור. 💛</footer>`;
+ <footer class="layer" style="z-index:8">מי יכול לעזור לי · צריכים עזרה? תמיד יש מישהו שיכול לעזור. 💛
+ <div style="margin-top:10px;font-size:.92rem">© ${new Date().getFullYear()} מי יכול לעזור לי — אפליקציה עצמאית. כל הזכויות שמורות.</div></footer>`;
  observeReveals();
+ try{const site=await api('/api/site');const sec=$('#adminMsgSection');
+  if(sec&&site.adminMessage&&site.adminMessage.trim()){sec.style.display='';
+   $('#adminMsgText').textContent=site.adminMessage;
+   $('#adminMsgName').textContent=site.adminName?'— '+site.adminName+', מנהל האתר':''}}catch{}
  try{cats=await api('/api/categories')}catch{cats=[]}
  const hc=$('#homeCats');if(hc)hc.innerHTML=cats.map(c=>`<button class="cat reveal" onclick="goRequests('${c.id}')"><span class="ic">${esc(c.icon)}</span><b>${esc(c.name)}</b></button>`).join('')||'<div class="empty">אין קטגוריות עדיין</div>';
  observeReveals();
@@ -416,7 +447,7 @@ async function openRequest(id){
   ${r.image?`<img src="${r.image}" style="border-radius:16px;margin:14px 0">`:''}
   <p class="small muted">📍 ${esc(r.city||'כל הארץ')}${r.neededDate?' · 📅 '+esc(r.neededDate):''}<br>
   מאת <b>${esc(r.owner?r.owner.name:'')}</b> ${r.owner?stars(r.owner.rating):''}</p>
-  ${waBtn(r.owner,`שלום ${r.owner?r.owner.name:''}, ראיתי את בקשת העזרה שלך ״${r.title}״ באתר ״מי יכול לעזור לי״ ואשמח לעזור.`,'וואטסאפ למבקש העזרה','margin-top:12px')}
+  ${contactBox(r.owner,`שלום ${r.owner?r.owner.name:''}, ראיתי את בקשת העזרה שלך ״${r.title}״ באתר ״מי יכול לעזור לי״ ואשמח לעזור.`,'יצירת קשר עם מבקש העזרה')}
   <h4 style="margin:18px 0 8px">הצעות (${r.offers.length})</h4>
   ${r.offers.length?r.offers.map(o=>`<div class="rowline" style="cursor:default"><div class="avatar">${esc((o.user?o.user.name:'?')[0])}</div>
     <div style="flex:1"><b>${esc(o.user?o.user.name:'')}</b> ${o.user?stars(o.user.rating):''}
@@ -465,8 +496,7 @@ async function openUser(id){
   <div><h3>${esc(u.name)}</h3><div class="small muted">📍 ${esc(u.city||'כל הארץ')} · ${stars(u.rating)} (${u.ratingsCount||0}) · ${u.completed||0} משימות שהושלמו</div></div></div>
   <div class="chips" style="margin:14px 0">${u.role?`<span class="chip">${ROLE[u.role]||''}</span>`:''}${payChip(u)}${u.availability?`<span class="chip gray">🕐 ${esc(u.availability)}</span>`:''}</div>
   ${u.bio?`<p class="muted">${esc(u.bio)}</p>`:''}
-  ${waBtn(u,`שלום ${u.name}, ראיתי אותך באתר ״מי יכול לעזור לי״${u.skills?' בתחום '+u.skills:''} ואשמח לעזרה.`,'שליחת וואטסאפ','margin-top:14px;padding:12px 26px;font-size:1rem')}
-  ${!me?'<p class="small muted" style="margin-top:12px">📱 התחברו כדי לראות טלפון וליצור קשר בוואטסאפ.</p>':''}
+  ${contactBox(u,`שלום ${u.name}, ראיתי אותך באתר ״מי יכול לעזור לי״${u.skills?' בתחום '+u.skills:''} ואשמח לעזרה.`,'יצירת קשר עם '+u.name)}
   ${u.reviews&&u.reviews.length?`<h4 style="margin:18px 0 6px">חוות דעת</h4>`+u.reviews.map(r=>`<div class="rowline" style="cursor:default"><div><span class="stars">${'★'.repeat(r.stars)}</span> ${esc(r.review||'')}<div class="small muted">מאת ${esc(r.from_name)}</div></div></div>`).join(''):''}
   ${me&&me.id!==u.id?`<p class="small" style="margin-top:16px"><a href="#" onclick="reportTarget('user','${u.id}');return false" class="muted">🚩 דיווח</a> · <a href="#" onclick="blockUser('${u.id}');return false" class="muted">🚫 חסימה</a></p>`:''}`);
  }catch(e){openModal(`<h3>אופס</h3><p class="muted">${esc(e.message)}</p>`)}
@@ -555,11 +585,16 @@ async function viewAdmin(){
  if(!me||!me.isAdmin){go('home');return}
  $('#app').innerHTML=`<div class="page"><div class="kicker">🛡️ פאנל ניהול</div><h2>ניהול האתר</h2>
  <div id="adminBody"><div class="empty">טוען…</div></div></div>`;
- try{const [ov,users,reports,reqs]=await Promise.all([api('/api/admin/overview'),api('/api/admin/users'),api('/api/admin/reports'),api('/api/admin/requests')]);
+ try{const [ov,users,reports,reqs,site]=await Promise.all([api('/api/admin/overview'),api('/api/admin/users'),api('/api/admin/reports'),api('/api/admin/requests'),api('/api/site').catch(()=>({adminMessage:''}))]);
   $('#adminBody').innerHTML=`
   <div class="grid cards" style="margin-bottom:26px">
    ${[['👥 משתמשים',ov.users],['📋 בקשות',ov.requests],['🤝 הצעות',ov.offers],['⭐ דירוגים',ov.ratings],['🚩 דיווחים פתוחים',ov.openReports]]
     .map(([t,n])=>`<div class="card" style="text-align:center"><div style="font-size:2.2rem;font-weight:950;color:var(--gold)">${n}</div><div class="muted">${t}</div></div>`).join('')}</div>
+  <div class="card" style="margin-bottom:26px;border-color:rgba(255,205,120,.5)">
+   <h3>💛 כמה מילים מהמנהל</h3>
+   <p class="small muted">הטקסט הזה יופיע בדף הבית מתחת לפתיחה. אם תשאיר ריק — לא יוצג כרטיס.</p>
+   <textarea id="adminMsgInput" rows="4" maxlength="2000" placeholder="כתוב כאן כמה מילים לאנשים שנכנסים לאתר…">${esc(site.adminMessage||'')}</textarea>
+   <button class="btn" style="margin-top:12px" onclick="saveAdminMsg()">שמירת ההודעה</button></div>
   <h3 style="margin:20px 0 8px">משתמשים</h3>
   ${users.map(u=>`<div class="rowline" style="cursor:default"><div class="avatar">${esc((u.name||'?')[0])}</div>
    <div style="flex:1"><b>${esc(u.name)}</b> ${u.isAdmin?'<span class="chip money">מנהל</span>':''} ${u.isBlocked?'<span class="chip vol">חסום</span>':''}
@@ -576,6 +611,7 @@ async function viewAdmin(){
   ${reqs.length?`<div class="grid cards">${reqs.map(reqCard).join('')}</div>`:'<p class="muted">אין בקשות עדיין</p>'}`;
  }catch(e){$('#adminBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
 }
+async function saveAdminMsg(){try{await api('/api/admin/message',{method:'PUT',body:{text:$('#adminMsgInput').value}});toast('ההודעה נשמרה ותופיע בדף הבית 💛')}catch(e){toast(e.message)}}
 async function adminBlock(id,b){try{await api(`/api/admin/users/${id}/block`,{method:'POST',body:{blocked:!!b}});viewAdmin()}catch(e){toast(e.message)}}
 async function adminMake(id,a){try{await api(`/api/admin/users/${id}/admin`,{method:'POST',body:{admin:!!a}});viewAdmin()}catch(e){toast(e.message)}}
 async function adminCloseReport(id){try{await api(`/api/admin/reports/${id}/close`,{method:'POST'});viewAdmin()}catch(e){toast(e.message)}}
