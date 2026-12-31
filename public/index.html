@@ -74,6 +74,8 @@ section.block .veil{position:absolute;inset:0;background:linear-gradient(180deg,
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}.filters>*{flex:1 1 160px}
 input,select,textarea{width:100%;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;color:var(--text);padding:12px 15px;font-size:1rem;font-family:inherit}
 select option{color:#111}label{font-weight:800;display:block;margin:14px 0 6px}
+.checkrow{display:flex;align-items:center;gap:10px;font-weight:800;margin:18px 0 4px;cursor:pointer}
+.checkrow input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#25d366;cursor:pointer}
 .page{padding:104px 0 90px;min-height:100svh;width:min(1180px,92vw);margin:0 auto}
 .modal{position:fixed;inset:0;z-index:80;background:rgba(3,5,14,.78);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
@@ -326,30 +328,42 @@ async function viewHome(){
  try{const rs=await api('/api/requests?status=open');
   const el=$('#homeReqs');if(el)el.innerHTML=rs.length?`<div class="grid cards">${rs.slice(0,6).map(reqCard).join('')}</div>`
    :`<div class="empty"><div class="big">🌱</div>עוד אין בקשות פתוחות — היו הראשונים לפרסם!<br><br><button class="btn" onclick="needHelp()">פרסום בקשת עזרה</button></div>`}catch{}
- try{const hs=(await api('/api/helpers')).filter(h=>!h.isAdmin);
+ try{const hs=await api('/api/helpers');
   const el=$('#homeHelpers');if(el)el.innerHTML=hs.length?`<div class="grid cards">${hs.slice(0,6).map(helperCard).join('')}</div>`
    :`<div class="empty"><div class="big">🤝</div>עוד אין עוזרים — היו הראשונים להציע עזרה<br><br><button class="btn" onclick="wantHelp()">אני רוצה לעזור</button></div>`}catch{}
 }
 function needHelp(){if(me)startPublish();else{pendingRole='seeker';openAuth('register')}}
 function wantHelp(){
  if(!me){pendingRole='helper';openAuth('register');return}
- if(me.role==='helper'||me.role==='both'){go('requests');return}
- /* מחובר כנעזר — הופכים לעוזר בלי הרשמה מחדש */
+ /* כל משתמש מחובר — גם מנהל וגם עוזר קיים — מקבל את טופס ההצטרפות */
+ const role=me.role==='both'?'both':me.role==='helper'?'helper':'both';
  openModal(`<h3>🤝 מצטרפים לעוזרים</h3>
- <p class="muted">בחרו איך תרצו לעזור, ותופיעו באזור ״אנשים שעוזרים״ עם כפתור וואטסאפ.</p>
- <label>במה אתם יכולים לעזור?</label>
+ <p class="muted">מלאו איך תרצו לעזור, ותופיעו באזור ״אנשים שעוזרים״ עם כפתור וואטסאפ.</p>
+ <label>במה אני יכול לעזור?</label>
  <input id="bhSkills" placeholder="למשל: תיקונים בבית, מחשבים, הרכבת רהיטים" value="${esc(me.skills||'')}">
+ <label>עיר / אזור</label><input id="bhCity" placeholder="למשל: אשדוד" value="${esc(me.city||'')}">
  <label>זמינות</label><input id="bhAvail" placeholder="למשל: ערבים וסופי שבוע" value="${esc(me.availability||'')}">
- ${rolePayFields('helper',me.payMode||'volunteer',me.priceAmount||'',me.priceUnit||'hour')}
+ <label>טלפון נייד (ליצירת קשר בוואטסאפ) 📱</label>
+ <input id="bhPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="050-1234567" dir="ltr" style="text-align:right" value="${esc(me.phone||'')}">
+ <p class="small muted" style="margin-top:6px">המספר יוצג רק למשתמשים מחוברים.</p>
+ ${rolePayFields(role,me.payMode||'volunteer',me.priceAmount||'',me.priceUnit||'hour')}
+ <label class="checkrow"><input type="checkbox" id="bhShow" checked> הצג אותי באנשים שעוזרים</label>
  <div class="err" id="bhErr"></div>
  <button class="btn" style="width:100%;margin-top:18px" onclick="becomeHelper()">הוספה לעוזרים 🤝</button>`);
 }
 async function becomeHelper(){
- try{me=await api('/api/me',{method:'PUT',body:{name:me.name,phone:me.phone||'',city:me.city||'',
+ const show=$('#bhShow').checked;
+ const ph=$('#bhPhone').value.replace(/\D/g,'');
+ if(!/^(0(5|7)\d{8}|972(5|7)\d{8}|0[23489]\d{7}|972[23489]\d{7})$/.test(ph)){
+  const el=$('#bhErr');el.textContent='מלאו מספר טלפון ישראלי תקין, למשל 050-1234567';el.style.display='block';return}
+ try{me=await api('/api/me',{method:'PUT',body:{name:me.name,phone:$('#bhPhone').value,city:$('#bhCity').value,
    areas:me.areas||'',skills:$('#bhSkills').value,availability:$('#bhAvail').value,bio:me.bio||'',
    role:optVal('role')==='seeker'?'helper':(optVal('role')||'helper'),payMode:optVal('pay'),
-   priceAmount:$('#fAmount')?$('#fAmount').value:'',priceUnit:$('#fUnit')?$('#fUnit').value:'hour'}});
-  closeModal();renderNav();toast('נוספתם לעוזרים 🤝 עכשיו אנשים יכולים ליצור איתכם קשר');go('helpers');
+   priceAmount:$('#fAmount')?$('#fAmount').value:'',priceUnit:$('#fUnit')?$('#fUnit').value:'hour',
+   showInHelpers:show}});
+  closeModal();renderNav();
+  toast(show?'נוספתם לעוזרים 🤝 עכשיו אנשים יכולים ליצור איתכם קשר':'נשמר 💛 לא תופיעו באנשים שעוזרים עד שתסמנו להציג');
+  go('helpers');
  }catch(e){const el=$('#bhErr');if(el){el.textContent=e.message;el.style.display='block'}else toast(e.message)}
 }
 let reqFilter={category:'',city:'',payMode:'',q:''};
@@ -377,7 +391,7 @@ async function loadRequests(){
 async function viewHelpers(){
  $('#app').innerHTML=`<div class="page"><div class="kicker">🤝 מעגל העוזרים</div><h2>אנשים שיכולים לעזור</h2>
  <p class="sub">בכסף, בהתנדבות, או גם וגם — כל אחד והדרך שלו לתת.</p><div id="helpList"><div class="empty">טוען…</div></div></div>`;
- try{const hs=(await api('/api/helpers')).filter(h=>!h.isAdmin);
+ try{const hs=await api('/api/helpers');
   $('#helpList').innerHTML=hs.length?`<div class="grid cards">${hs.map(helperCard).join('')}</div>`
   :`<div class="empty"><div class="big">🤝</div>עוד אין עוזרים — היו הראשונים להציע עזרה<br><br><button class="btn" onclick="wantHelp()">אני רוצה לעזור</button></div>`;
  }catch(e){$('#helpList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
@@ -595,6 +609,7 @@ function myTab(btn,tab){$$('.tabs button').forEach(b=>b.classList.remove('on'));
   <label>זמינות</label><input id="pAvail" value="${esc(me.availability||'')}" placeholder="למשל: ערבים וסופי שבוע">
   <label>כמה מילים עליי</label><textarea id="pBio" rows="3">${esc(me.bio||'')}</textarea>
   ${rolePayFields(me.role||'both',me.payMode||'',me.priceAmount||'',me.priceUnit||'hour')}
+  <label class="checkrow"><input type="checkbox" id="pShow" ${me.showInHelpers?'checked':''}> הצג אותי באנשים שעוזרים</label>
   <div class="err" id="pErr"></div>
   <button class="btn" style="margin-top:18px" onclick="saveProfile()">שמירת הפרופיל</button></div>`;
 }
@@ -602,7 +617,7 @@ async function saveProfile(){
  try{me=await api('/api/me',{method:'PUT',body:{name:$('#pName').value,phone:$('#pPhone').value,city:$('#pCity').value,
    availability:$('#pAvail').value,bio:$('#pBio').value,areas:me.areas||'',skills:$('#pSkills')?$('#pSkills').value:(me.skills||''),
    role:optVal('role'),payMode:optVal('pay'),priceAmount:$('#fAmount')?$('#fAmount').value:'',
-   priceUnit:$('#fUnit')?$('#fUnit').value:''}});
+   priceUnit:$('#fUnit')?$('#fUnit').value:'',showInHelpers:$('#pShow')?$('#pShow').checked:undefined}});
   renderNav();toast('הפרופיל נשמר 💛');viewMy();
  }catch(e){const el=$('#pErr');el.textContent=e.message;el.style.display='block'}
 }
