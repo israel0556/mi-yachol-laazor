@@ -1,0 +1,10 @@
+{
+  "name": "mi-yachol-laazor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "מי יכול לעזור לי — פלטפורמה שמחברת בין אנשים שזקוקים לעזרה לבין אנשים שיכולים לעזור",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22.5.0" },
+  "dependencies": { "express": "^4.21.2", "pg": "^8.13.1" }
+}

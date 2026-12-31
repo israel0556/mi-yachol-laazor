@@ -1,0 +1,320 @@
+'use strict';
+/* מי יכול לעזור לי — שרת Express + API + frontend */
+const express = require('express');
+const crypto = require('crypto');
+const path = require('path');
+const db = require('./db');
+const { q, one } = db;
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const SECRET = process.env.AUTH_SECRET || crypto.randomBytes(32).toString('hex');
+app.use(express.json({ limit: '4mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+const uid = () => crypto.randomUUID();
+const now = () => new Date().toISOString();
+const clean = (v, max = 500) => String(v == null ? '' : v).trim().slice(0, max);
+
+function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 64).toString('hex'); }
+function makeToken(user) {
+  const payload = Buffer.from(JSON.stringify({ id: user.id, exp: Date.now() + 30 * 24 * 3600 * 1000 })).toString('base64url');
+  return payload + '.' + crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
+}
+function verifyToken(token) {
+  try {
+    const [payload, sig] = String(token || '').split('.');
+    const calc = crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
+    if (!sig || sig.length !== calc.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(calc))) return null;
+    const d = JSON.parse(Buffer.from(payload, 'base64url').toString());
+    return d.exp > Date.now() ? d : null;
+  } catch { return null; }
+}
+async function auth(req, res, next) {
+  const t = verifyToken((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+  if (!t) return res.status(401).json({ error: 'צריך להתחבר' });
+  const u = await one('SELECT * FROM my_users WHERE id=?', [t.id]);
+  if (!u || u.is_blocked) return res.status(401).json({ error: 'המשתמש לא נמצא או חסום' });
+  req.user = u; next();
+}
+async function maybeAuth(req) {
+  const t = verifyToken((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+  return t ? await one('SELECT * FROM my_users WHERE id=?', [t.id]) : null;
+}
+async function userStats(userId) {
+  const r = await one('SELECT COUNT(*) AS c, COALESCE(AVG(stars),0) AS a FROM my_ratings WHERE to_user=?', [userId]);
+  const done = await one(`SELECT COUNT(*) AS c FROM my_requests r JOIN my_offers o ON o.id=r.chosen_offer_id
+    WHERE r.status='completed' AND (o.user_id=? OR r.user_id=?)`, [userId, userId]);
+  return { rating: Math.round(Number(r.a) * 10) / 10, ratingsCount: Number(r.c), completed: Number(done.c) };
+}
+async function publicUser(u, withEmail) {
+  const s = await userStats(u.id);
+  return { id: u.id, name: u.name, city: u.city, areas: u.areas, skills: u.skills,
+    availability: u.availability, bio: u.bio, isAdmin: !!u.is_admin,
+    ...(withEmail ? { email: u.email } : {}), ...s };
+}
+async function requestView(r) {
+  const owner = await one('SELECT * FROM my_users WHERE id=?', [r.user_id]);
+  const cat = await one('SELECT * FROM my_categories WHERE id=?', [r.category_id]);
+  const offers = await one('SELECT COUNT(*) AS c FROM my_offers WHERE request_id=?', [r.id]);
+  return { id: r.id, title: r.title, description: r.description, city: r.city,
+    neededDate: r.needed_date, budget: r.budget, image: r.image, status: r.status,
+    category: cat ? { id: cat.id, name: cat.name, icon: cat.icon } : null,
+    owner: owner ? await publicUser(owner) : null, offersCount: Number(offers.c),
+    chosenOfferId: r.chosen_offer_id, createdAt: r.created_at };
+}
+
+app.get('/api/health', async (req, res) => {
+  try { await one('SELECT 1 AS ok'); res.json({ ok: true, db: true, mode: db.mode }); }
+  catch (e) { res.status(500).json({ ok: false, db: false }); }
+});
+app.get('/api/categories', async (req, res) => res.json(await q('SELECT * FROM my_categories ORDER BY sort')));
+
+app.post('/api/auth/register', async (req, res) => {
+  const name = clean(req.body.name, 80), email = clean(req.body.email, 120).toLowerCase(), pass = String(req.body.password || '');
+  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || pass.length < 6)
+    return res.status(400).json({ error: 'מלאו שם, אימייל תקין וסיסמה של 6 תווים לפחות' });
+  if (await one('SELECT id FROM my_users WHERE email=?', [email]))
+    return res.status(409).json({ error: 'האימייל כבר רשום, התחברו' });
+  const count = await one('SELECT COUNT(*) AS c FROM my_users');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const u = { id: uid(), name, email };
+  await q(`INSERT INTO my_users (id,name,email,pass_salt,pass_hash,city,skills,is_admin,created_at)
+           VALUES (?,?,?,?,?,?,?,?,?)`,
+    [u.id, name, email, salt, hashPass(pass, salt), clean(req.body.city, 60), clean(req.body.skills, 300),
+     Number(count.c) === 0 ? 1 : 0, now()]);
+  const full = await one('SELECT * FROM my_users WHERE id=?', [u.id]);
+  res.json({ token: makeToken(full), user: await publicUser(full, true) });
+});
+app.post('/api/auth/login', async (req, res) => {
+  const email = clean(req.body.email, 120).toLowerCase(), pass = String(req.body.password || '');
+  const u = await one('SELECT * FROM my_users WHERE email=?', [email]);
+  if (!u || u.is_blocked || hashPass(pass, u.pass_salt) !== u.pass_hash)
+    return res.status(401).json({ error: 'אימייל או סיסמה שגויים' });
+  res.json({ token: makeToken(u), user: await publicUser(u, true) });
+});
+app.get('/api/me', auth, async (req, res) => res.json(await publicUser(req.user, true)));
+app.put('/api/me', auth, async (req, res) => {
+  await q('UPDATE my_users SET name=?, city=?, areas=?, skills=?, availability=?, bio=? WHERE id=?',
+    [clean(req.body.name, 80) || req.user.name, clean(req.body.city, 60), clean(req.body.areas, 200),
+     clean(req.body.skills, 300), clean(req.body.availability, 120), clean(req.body.bio, 600), req.user.id]);
+  res.json(await publicUser(await one('SELECT * FROM my_users WHERE id=?', [req.user.id]), true));
+});
+app.get('/api/helpers', async (req, res) => {
+  const rows = await q('SELECT * FROM my_users WHERE is_blocked=0 ORDER BY created_at DESC LIMIT 60');
+  res.json(await Promise.all(rows.map(u => publicUser(u))));
+});
+app.get('/api/users/:id', async (req, res) => {
+  const u = await one('SELECT * FROM my_users WHERE id=?', [req.params.id]);
+  if (!u) return res.status(404).json({ error: 'לא נמצא' });
+  const reviews = await q(`SELECT r.stars, r.review, r.created_at, u.name AS from_name
+    FROM my_ratings r JOIN my_users u ON u.id=r.from_user WHERE r.to_user=? ORDER BY r.created_at DESC LIMIT 30`, [u.id]);
+  res.json({ ...(await publicUser(u)), reviews });
+});
+
+app.get('/api/requests', async (req, res) => {
+  let sql = 'SELECT * FROM my_requests WHERE 1=1'; const p = [];
+  if (req.query.status) { sql += ' AND status=?'; p.push(clean(req.query.status, 20)); }
+  if (req.query.category) { sql += ' AND category_id=?'; p.push(clean(req.query.category, 40)); }
+  if (req.query.city) { sql += ' AND city LIKE ?'; p.push('%' + clean(req.query.city, 60) + '%'); }
+  if (req.query.q) { sql += ' AND (title LIKE ? OR description LIKE ?)'; const t = '%' + clean(req.query.q, 80) + '%'; p.push(t, t); }
+  sql += ' ORDER BY created_at DESC LIMIT 100';
+  res.json(await Promise.all((await q(sql, p)).map(requestView)));
+});
+app.post('/api/requests', auth, async (req, res) => {
+  const title = clean(req.body.title, 140);
+  const cat = await one('SELECT id FROM my_categories WHERE id=?', [clean(req.body.categoryId, 40)]);
+  if (!title || !cat) return res.status(400).json({ error: 'בחרו קטגוריה וכתבו כותרת' });
+  const id = uid();
+  const image = typeof req.body.image === 'string' && req.body.image.startsWith('data:image/') && req.body.image.length < 1500000 ? req.body.image : null;
+  await q(`INSERT INTO my_requests (id,user_id,category_id,title,description,city,needed_date,budget,image,status,created_at,updated_at)
+           VALUES (?,?,?,?,?,?,?,?,?,'open',?,?)`,
+    [id, req.user.id, cat.id, title, clean(req.body.description, 2000), clean(req.body.city, 60),
+     clean(req.body.neededDate, 40), clean(req.body.budget, 60), image, now(), now()]);
+  res.json(await requestView(await one('SELECT * FROM my_requests WHERE id=?', [id])));
+});
+app.get('/api/requests/:id', async (req, res) => {
+  const r = await one('SELECT * FROM my_requests WHERE id=?', [req.params.id]);
+  if (!r) return res.status(404).json({ error: 'הבקשה לא נמצאה' });
+  const me = await maybeAuth(req);
+  let offers = [];
+  const rows = await q('SELECT * FROM my_offers WHERE request_id=? ORDER BY created_at', [r.id]);
+  for (const o of rows) {
+    const ou = await one('SELECT * FROM my_users WHERE id=?', [o.user_id]);
+    const visible = me && (me.id === r.user_id || me.id === o.user_id || me.is_admin);
+    offers.push({ id: o.id, status: o.status, createdAt: o.created_at,
+      user: ou ? await publicUser(ou) : null,
+      ...(visible ? { message: o.message, price: o.price, availability: o.availability } : {}) });
+  }
+  res.json({ ...(await requestView(r)), offers });
+});
+app.put('/api/requests/:id', auth, async (req, res) => {
+  const r = await one('SELECT * FROM my_requests WHERE id=?', [req.params.id]);
+  if (!r || (r.user_id !== req.user.id && !req.user.is_admin)) return res.status(403).json({ error: 'אין הרשאה' });
+  await q('UPDATE my_requests SET title=?, description=?, city=?, needed_date=?, budget=?, updated_at=? WHERE id=?',
+    [clean(req.body.title, 140) || r.title, clean(req.body.description, 2000), clean(req.body.city, 60),
+     clean(req.body.neededDate, 40), clean(req.body.budget, 60), now(), r.id]);
+  res.json(await requestView(await one('SELECT * FROM my_requests WHERE id=?', [r.id])));
+});
+app.delete('/api/requests/:id', auth, async (req, res) => {
+  const r = await one('SELECT * FROM my_requests WHERE id=?', [req.params.id]);
+  if (!r || (r.user_id !== req.user.id && !req.user.is_admin)) return res.status(403).json({ error: 'אין הרשאה' });
+  await q('DELETE FROM my_offers WHERE request_id=?', [r.id]);
+  await q('DELETE FROM my_requests WHERE id=?', [r.id]);
+  res.json({ ok: true });
+});
+app.post('/api/requests/:id/offers', auth, async (req, res) => {
+  const r = await one('SELECT * FROM my_requests WHERE id=?', [req.params.id]);
+  if (!r || r.status !== 'open') return res.status(400).json({ error: 'הבקשה אינה פתוחה' });
+  if (r.user_id === req.user.id) return res.status(400).json({ error: 'זו הבקשה שלכם' });
+  if (await one('SELECT id FROM my_blocks WHERE user_id=? AND blocked_id=?', [r.user_id, req.user.id]))
+    return res.status(403).json({ error: 'לא ניתן להציע לבקשה זו' });
+  if (await one('SELECT id FROM my_offers WHERE request_id=? AND user_id=?', [r.id, req.user.id]))
+    return res.status(409).json({ error: 'כבר הצעתם עזרה לבקשה זו' });
+  const id = uid();
+  await q('INSERT INTO my_offers (id,request_id,user_id,message,price,availability,created_at) VALUES (?,?,?,?,?,?,?)',
+    [id, r.id, req.user.id, clean(req.body.message, 1000), clean(req.body.price, 60), clean(req.body.availability, 120), now()]);
+  res.json({ ok: true, id });
+});
+app.post('/api/requests/:id/choose', auth, async (req, res) => {
+  const r = await one('SELECT * FROM my_requests WHERE id=?', [req.params.id]);
+  const o = await one('SELECT * FROM my_offers WHERE id=? AND request_id=?', [clean(req.body.offerId, 60), req.params.id]);
+  if (!r || r.user_id !== req.user.id || !o) return res.status(403).json({ error: 'אין הרשאה' });
+  await q("UPDATE my_offers SET status='rejected' WHERE request_id=? AND id<>?", [r.id, o.id]);
+  await q("UPDATE my_offers SET status='chosen' WHERE id=?", [o.id]);
+  await q("UPDATE my_requests SET status='in_progress', chosen_offer_id=?, updated_at=? WHERE id=?", [o.id, now(), r.id]);
+  let conv = await one('SELECT * FROM my_conversations WHERE request_id=?', [r.id]);
+  if (!conv) {
+    conv = { id: uid() };
+    await q('INSERT INTO my_conversations (id,request_id,user_a,user_b,created_at) VALUES (?,?,?,?,?)',
+      [conv.id, r.id, r.user_id, o.user_id, now()]);
+  }
+  res.json({ ok: true, conversationId: conv.id });
+});
+app.post('/api/requests/:id/complete', auth, async (req, res) => {
+  const r = await one('SELECT * FROM my_requests WHERE id=?', [req.params.id]);
+  if (!r || !r.chosen_offer_id) return res.status(400).json({ error: 'אין משימה פעילה' });
+  const o = await one('SELECT * FROM my_offers WHERE id=?', [r.chosen_offer_id]);
+  if (req.user.id !== r.user_id && req.user.id !== o.user_id) return res.status(403).json({ error: 'אין הרשאה' });
+  await q("UPDATE my_requests SET status='completed', updated_at=? WHERE id=?", [now(), r.id]);
+  res.json({ ok: true });
+});
+app.post('/api/requests/:id/rate', auth, async (req, res) => {
+  const r = await one('SELECT * FROM my_requests WHERE id=?', [req.params.id]);
+  if (!r || r.status !== 'completed' || !r.chosen_offer_id) return res.status(400).json({ error: 'המשימה טרם הושלמה' });
+  const o = await one('SELECT * FROM my_offers WHERE id=?', [r.chosen_offer_id]);
+  const other = req.user.id === r.user_id ? o.user_id : req.user.id === o.user_id ? r.user_id : null;
+  if (!other) return res.status(403).json({ error: 'אין הרשאה' });
+  if (await one('SELECT id FROM my_ratings WHERE request_id=? AND from_user=?', [r.id, req.user.id]))
+    return res.status(409).json({ error: 'כבר דירגתם' });
+  const stars = Math.min(5, Math.max(1, parseInt(req.body.stars) || 5));
+  await q('INSERT INTO my_ratings (id,request_id,from_user,to_user,stars,review,created_at) VALUES (?,?,?,?,?,?,?)',
+    [uid(), r.id, req.user.id, other, stars, clean(req.body.review, 600), now()]);
+  res.json({ ok: true });
+});
+
+app.get('/api/my', auth, async (req, res) => {
+  const mine = await q('SELECT * FROM my_requests WHERE user_id=? ORDER BY created_at DESC', [req.user.id]);
+  const sent = await q(`SELECT o.*, r.title AS req_title FROM my_offers o JOIN my_requests r ON r.id=o.request_id
+    WHERE o.user_id=? ORDER BY o.created_at DESC`, [req.user.id]);
+  const received = await q(`SELECT o.*, r.title AS req_title FROM my_offers o JOIN my_requests r ON r.id=o.request_id
+    WHERE r.user_id=? ORDER BY o.created_at DESC`, [req.user.id]);
+  const enrich = async (rows) => Promise.all(rows.map(async o => {
+    const ou = await one('SELECT * FROM my_users WHERE id=?', [o.user_id]);
+    return { id: o.id, requestId: o.request_id, requestTitle: o.req_title, message: o.message,
+      price: o.price, availability: o.availability, status: o.status, createdAt: o.created_at,
+      user: ou ? await publicUser(ou) : null };
+  }));
+  res.json({ requests: await Promise.all(mine.map(requestView)),
+    offersSent: await enrich(sent), offersReceived: await enrich(received) });
+});
+
+app.get('/api/conversations', auth, async (req, res) => {
+  const rows = await q(`SELECT c.*, r.title AS req_title FROM my_conversations c
+    JOIN my_requests r ON r.id=c.request_id WHERE c.user_a=? OR c.user_b=? ORDER BY c.created_at DESC`,
+    [req.user.id, req.user.id]);
+  res.json(await Promise.all(rows.map(async c => {
+    const otherId = c.user_a === req.user.id ? c.user_b : c.user_a;
+    const ou = await one('SELECT * FROM my_users WHERE id=?', [otherId]);
+    const unread = await one('SELECT COUNT(*) AS c FROM my_messages WHERE conversation_id=? AND sender_id<>? AND read_at IS NULL', [c.id, req.user.id]);
+    const last = await one('SELECT * FROM my_messages WHERE conversation_id=? ORDER BY created_at DESC', [c.id]);
+    return { id: c.id, requestId: c.request_id, requestTitle: c.req_title,
+      other: ou ? await publicUser(ou) : null, unread: Number(unread.c),
+      lastMessage: last ? { text: last.text, createdAt: last.created_at } : null };
+  })));
+});
+async function getConv(req, res) {
+  const c = await one('SELECT * FROM my_conversations WHERE id=?', [req.params.id]);
+  if (!c || (c.user_a !== req.user.id && c.user_b !== req.user.id && !req.user.is_admin)) {
+    res.status(403).json({ error: 'אין הרשאה' }); return null;
+  }
+  return c;
+}
+app.get('/api/conversations/:id/messages', auth, async (req, res) => {
+  const c = await getConv(req, res); if (!c) return;
+  await q('UPDATE my_messages SET read_at=? WHERE conversation_id=? AND sender_id<>? AND read_at IS NULL', [now(), c.id, req.user.id]);
+  const rows = await q('SELECT * FROM my_messages WHERE conversation_id=? ORDER BY created_at', [c.id]);
+  res.json(rows.map(m => ({ id: m.id, senderId: m.sender_id, mine: m.sender_id === req.user.id,
+    text: m.text, readAt: m.read_at, createdAt: m.created_at })));
+});
+app.post('/api/conversations/:id/messages', auth, async (req, res) => {
+  const c = await getConv(req, res); if (!c) return;
+  const text = clean(req.body.text, 2000);
+  if (!text) return res.status(400).json({ error: 'כתבו הודעה' });
+  const id = uid();
+  await q('INSERT INTO my_messages (id,conversation_id,sender_id,text,created_at) VALUES (?,?,?,?,?)',
+    [id, c.id, req.user.id, text, now()]);
+  res.json({ ok: true, id });
+});
+
+app.post('/api/report', auth, async (req, res) => {
+  await q('INSERT INTO my_reports (id,reporter_id,target_type,target_id,reason,created_at) VALUES (?,?,?,?,?,?)',
+    [uid(), req.user.id, clean(req.body.targetType, 20), clean(req.body.targetId, 60), clean(req.body.reason, 600), now()]);
+  res.json({ ok: true });
+});
+app.post('/api/block', auth, async (req, res) => {
+  const target = clean(req.body.userId, 60);
+  if (target && target !== req.user.id &&
+      !(await one('SELECT id FROM my_blocks WHERE user_id=? AND blocked_id=?', [req.user.id, target])))
+    await q('INSERT INTO my_blocks (id,user_id,blocked_id,created_at) VALUES (?,?,?,?)', [uid(), req.user.id, target, now()]);
+  res.json({ ok: true });
+});
+
+function adminOnly(req, res, next) {
+  if (!req.user.is_admin) return res.status(403).json({ error: 'למנהלים בלבד' });
+  next();
+}
+app.get('/api/admin/overview', auth, adminOnly, async (req, res) => {
+  const count = async (t) => Number((await one(`SELECT COUNT(*) AS c FROM ${t}`)).c);
+  res.json({ users: await count('my_users'), requests: await count('my_requests'),
+    offers: await count('my_offers'), ratings: await count('my_ratings'),
+    openReports: Number((await one("SELECT COUNT(*) AS c FROM my_reports WHERE status='open'")).c) });
+});
+app.get('/api/admin/users', auth, adminOnly, async (req, res) => {
+  const rows = await q('SELECT * FROM my_users ORDER BY created_at DESC LIMIT 200');
+  res.json(await Promise.all(rows.map(async u => ({ ...(await publicUser(u, true)), isBlocked: !!u.is_blocked }))));
+});
+app.post('/api/admin/users/:id/block', auth, adminOnly, async (req, res) => {
+  await q('UPDATE my_users SET is_blocked=? WHERE id=?', [req.body.blocked ? 1 : 0, req.params.id]);
+  res.json({ ok: true });
+});
+app.post('/api/admin/users/:id/admin', auth, adminOnly, async (req, res) => {
+  await q('UPDATE my_users SET is_admin=? WHERE id=?', [req.body.admin ? 1 : 0, req.params.id]);
+  res.json({ ok: true });
+});
+app.get('/api/admin/reports', auth, adminOnly, async (req, res) => {
+  res.json(await q(`SELECT r.*, u.name AS reporter_name FROM my_reports r
+    JOIN my_users u ON u.id=r.reporter_id ORDER BY r.created_at DESC LIMIT 200`));
+});
+app.post('/api/admin/reports/:id/close', auth, adminOnly, async (req, res) => {
+  await q("UPDATE my_reports SET status='closed' WHERE id=?", [req.params.id]);
+  res.json({ ok: true });
+});
+app.get('/api/admin/requests', auth, adminOnly, async (req, res) => {
+  res.json(await Promise.all((await q('SELECT * FROM my_requests ORDER BY created_at DESC LIMIT 200')).map(requestView)));
+});
+
+app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+
+db.init().then(() => app.listen(PORT, () => console.log('מי יכול לעזור לי — http://localhost:' + PORT + ' db=' + db.mode)))
+  .catch(e => { console.error('init failed', e); process.exit(1); });
