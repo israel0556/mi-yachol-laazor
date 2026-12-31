@@ -98,267 +98,34 @@ select option{color:#111}label{font-weight:800;display:block;margin:14px 0 6px}
 footer{padding:60px 0 40px;text-align:center;color:var(--muted);border-top:1px solid rgba(255,205,120,.12)}
 .toast{position:fixed;bottom:86px;right:50%;transform:translateX(50%) translateY(20px);z-index:99;background:#16204a;border:1px solid var(--gold);color:var(--text);padding:13px 24px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.35s;max-width:92vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(50%)}
-
-/* ===== זרם האור: נהר אחד שיורד לאורך כל דף הבית ===== */
-#flowCanvas{position:fixed;inset:0;z-index:1;pointer-events:none}
-.scene .inner,section.block .inner,footer{position:relative;z-index:2}
-.hero-flow{text-align:center}
-.hero-flow .lead{margin-inline:auto}
-.hero-flow .cta-row{justify-content:center}
-.flow-source{width:74px;height:74px;margin:0 auto 26px;border-radius:50%;position:relative;
- background:radial-gradient(circle at 38% 32%,#fffbe9,#ffe9a8 32%,var(--gold) 58%,var(--gold2) 82%,rgba(255,120,40,.15));
- box-shadow:0 0 34px rgba(255,190,90,.85),0 0 90px rgba(62,230,196,.45),0 0 160px rgba(255,170,70,.35);
- animation:sourcePulse 3.2s ease-in-out infinite}
-.flow-source::before,.flow-source::after{content:"";position:absolute;inset:-16px;border-radius:50%;
- border:2px solid rgba(255,205,120,.55);animation:ringOut 3.2s ease-out infinite}
-.flow-source::after{animation-delay:1.6s;border-color:rgba(62,230,196,.5)}
-@keyframes sourcePulse{50%{transform:scale(1.07)}}
-@keyframes ringOut{from{transform:scale(.72);opacity:.9}to{transform:scale(1.55);opacity:0}}
-.flow-node{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:middle;margin-inline-end:9px;
- background:radial-gradient(circle at 35% 30%,#fff,var(--teal) 60%,#0a7a66);
- box-shadow:0 0 14px rgba(62,230,196,.9),0 0 34px rgba(255,199,102,.55)}
-/* שלבים 1-2-3: מספרים ענקיים שיורדים ונערמים אחד על השני בתוך הזרם */
-.flow-steps{position:relative;margin-top:8px}
-.flow-step{min-height:88svh;display:flex;align-items:flex-start;justify-content:center;padding-top:6svh}
-.flow-card{position:sticky;width:min(780px,100%);border-radius:30px;padding:clamp(26px,5vw,48px);
- background:linear-gradient(165deg,rgba(22,32,74,.82),rgba(10,16,40,.78));
- border:1px solid rgba(255,205,120,.4);backdrop-filter:blur(14px);
- box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 44px rgba(62,230,196,.14),inset 0 1px 0 rgba(255,255,255,.14);
- overflow:hidden;transform-origin:center top;will-change:transform,filter}
-.flow-card.s1{top:96px}.flow-card.s2{top:118px}.flow-card.s3{top:140px}
-.flow-card .bignum{position:absolute;top:-.16em;inset-inline-end:.04em;font-size:clamp(9rem,30vw,17rem);
- font-weight:950;line-height:1;color:transparent;pointer-events:none;
- background:linear-gradient(180deg,rgba(255,233,168,.95),rgba(255,157,77,.75) 55%,rgba(62,230,196,.55));
- -webkit-background-clip:text;background-clip:text;opacity:.34;
- filter:drop-shadow(0 0 26px rgba(255,180,80,.45))}
-.flow-card .num-badge{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
- font-weight:950;font-size:1.7rem;color:#241300;margin-bottom:18px;position:relative;
- background:radial-gradient(circle at 35% 30%,#fff3d6,var(--gold) 55%,var(--gold2));
- box-shadow:0 0 26px rgba(255,180,80,.75),0 0 60px rgba(62,230,196,.35)}
-.flow-card h3{font-size:clamp(1.7rem,4.6vw,2.6rem);font-weight:950;line-height:1.15;margin-bottom:12px;position:relative;max-width:88%}
-.flow-card p{color:#e9e2d2;font-size:clamp(1.05rem,2.6vw,1.3rem);max-width:560px;position:relative}
-.flow-card .flow-tag{display:inline-block;margin-top:20px;font-weight:800;color:var(--teal);
- border:1px solid rgba(62,230,196,.45);background:rgba(62,230,196,.1);border-radius:999px;padding:6px 16px;position:relative}
-@media(max-width:820px){
- .flow-step{min-height:82svh;padding-top:4svh}
- .flow-card.s1{top:78px}.flow-card.s2{top:94px}.flow-card.s3{top:110px}
- .flow-card h3{max-width:78%}
- .flow-source{width:60px;height:60px}}
-@media(prefers-reduced-motion:reduce){
- .flow-source,.flow-source::before,.flow-source::after{animation:none}
- .flow-card{position:relative;top:auto!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
 
-/* ===== FLUID DESIGN — עיצוב נוזלי: blobs, גלים, טיפות, גרדיאנט זורם ===== */
-body{background:linear-gradient(160deg,#070b18,#0a1230 40%,#06202a 75%,#0d0a24);background-size:220% 220%;animation:meshMove 26s ease-in-out infinite alternate}
-@keyframes meshMove{to{background-position:90% 80%}}
-.fluid-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.fluid-bg i{position:absolute;display:block;filter:blur(46px);opacity:.55;will-change:transform,border-radius;
- animation:blobMorph 16s ease-in-out infinite alternate,blobDrift 30s ease-in-out infinite alternate}
-.fluid-bg i:nth-child(1){width:56vmax;height:56vmax;top:-24vmax;inset-inline-start:-16vmax;
- background:radial-gradient(circle at 35% 35%,rgba(255,199,102,.75),rgba(255,120,60,.28) 55%,transparent 72%)}
-.fluid-bg i:nth-child(2){width:48vmax;height:48vmax;top:34%;inset-inline-end:-20vmax;animation-delay:-6s,-12s;
- background:radial-gradient(circle at 40% 40%,rgba(62,230,196,.65),rgba(20,140,200,.25) 55%,transparent 72%)}
-.fluid-bg i:nth-child(3){width:42vmax;height:42vmax;bottom:-22vmax;inset-inline-start:22%;animation-delay:-11s,-4s;
- background:radial-gradient(circle at 40% 35%,rgba(150,110,255,.6),rgba(255,110,180,.22) 55%,transparent 72%)}
-@keyframes blobMorph{0%{border-radius:58% 42% 55% 45%/48% 60% 40% 52%}
- 33%{border-radius:42% 58% 38% 62%/62% 40% 60% 38%}
- 66%{border-radius:64% 36% 60% 40%/40% 56% 44% 60%}
- 100%{border-radius:46% 54% 44% 56%/58% 44% 56% 42%}}
-@keyframes blobDrift{to{transform:translate(6vmax,5vmax) rotate(24deg) scale(1.14)}}
-main,footer{position:relative;z-index:2}
-header{border-bottom:0;border-radius:0 0 50% 50%/0 0 22px 22px}
-.bottomnav{border-top:0;border-radius:50% 50% 0 0/20px 20px 0 0}
-/* blobs בפתיחה + טיפות goo שמתמזגות */
-.blobs{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-.blobs i{position:absolute;display:block;mix-blend-mode:screen;will-change:transform,border-radius;
- animation:blobMorph 13s ease-in-out infinite alternate,blobFloat 11s ease-in-out infinite alternate}
-.blobs i:nth-child(1){width:44vmin;height:44vmin;top:6%;inset-inline-start:4%;opacity:.75;
- background:radial-gradient(circle at 35% 32%,rgba(255,240,200,.95),rgba(255,170,70,.55) 52%,rgba(255,110,50,.12) 74%)}
-.blobs i:nth-child(2){width:36vmin;height:36vmin;top:38%;inset-inline-end:2%;opacity:.7;animation-delay:-5s,-3s;
- background:radial-gradient(circle at 38% 34%,rgba(200,255,240,.9),rgba(62,230,196,.5) 52%,rgba(20,140,200,.12) 74%)}
-.blobs i:nth-child(3){width:28vmin;height:28vmin;bottom:4%;inset-inline-start:16%;opacity:.6;animation-delay:-9s,-7s;
- background:radial-gradient(circle at 38% 34%,rgba(235,220,255,.9),rgba(150,110,255,.5) 52%,rgba(255,110,180,.12) 74%)}
-@keyframes blobFloat{to{transform:translateY(-34px) translateX(18px) rotate(14deg) scale(1.08)}}
-.goo{position:absolute;top:12%;inset-inline-end:12%;width:150px;height:150px;filter:url(#goo);opacity:.85}
-.goo i{position:absolute;border-radius:50%;background:linear-gradient(140deg,#ffd98a,#3ee6c4)}
-.goo i:nth-child(1){width:64px;height:64px;top:42px;left:42px;animation:gooA 7s ease-in-out infinite alternate}
-.goo i:nth-child(2){width:38px;height:38px;top:8px;left:20px;animation:gooB 7s ease-in-out infinite alternate}
-.goo i:nth-child(3){width:30px;height:30px;bottom:6px;right:14px;animation:gooC 7s ease-in-out infinite alternate}
-@keyframes gooA{to{transform:scale(1.22)}}
-@keyframes gooB{to{transform:translate(34px,44px)}}
-@keyframes gooC{to{transform:translate(-40px,-38px)}}
-.bubbles{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-.bubbles i{position:absolute;bottom:-46px;border-radius:50%;border:1.5px solid rgba(200,255,240,.55);
- background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75),rgba(160,240,255,.12) 55%,transparent);
- animation:bubbleUp linear infinite;will-change:transform,opacity}
-@keyframes bubbleUp{0%{transform:translateY(0) translateX(0);opacity:0}
- 12%{opacity:.9}50%{transform:translateY(-56vh) translateX(16px)}
- 100%{transform:translateY(-112vh) translateX(-12px);opacity:0}}
-h1 .hl{background:linear-gradient(90deg,var(--gold),#fff0c9,var(--teal),var(--gold2),var(--gold));
- background-size:260% 100%;-webkit-background-clip:text;background-clip:text;animation:hlFlow 7s linear infinite}
-@keyframes hlFlow{to{background-position:260% 0}}
-/* כפתורי טיפה נוזליים */
-.btn{position:relative;overflow:hidden;isolation:isolate;
- border-radius:58% 42% 55% 45%/70% 78% 22% 30%;border-radius:999px 999px 999px 999px;
- transition:transform .25s,border-radius .55s ease}
-.btn::after{content:"";position:absolute;inset:auto -20% -130% -20%;height:120%;z-index:-1;pointer-events:none;
- background:radial-gradient(ellipse at 50% 0%,rgba(62,230,196,.85),rgba(62,230,196,0) 68%);
- border-radius:50% 50% 0 0/100% 100% 0 0;transition:transform .55s cubic-bezier(.2,.8,.25,1)}
-.btn:hover{border-radius:46% 54% 48% 52%/64% 60% 40% 36%}
-.btn:hover::after{transform:translateY(-72%)}
-.btn.ghost::after{background:radial-gradient(ellipse at 50% 0%,rgba(255,199,102,.55),rgba(255,199,102,0) 68%)}
-.btn.wa::after{background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.6),rgba(255,255,255,0) 68%)}
-/* גלי נוזל בין סקשנים */
-.wave{position:relative;z-index:2;height:74px;margin:-38px 0;overflow:hidden;pointer-events:none}
-.wave svg{position:absolute;bottom:0;left:0;width:200%;height:100%;will-change:transform;animation:waveSlide 13s linear infinite}
-.wave svg.back{opacity:.45;animation-duration:21s;animation-direction:reverse}
-@keyframes waveSlide{to{transform:translateX(-50%)}}
-.wave.flip svg{animation-direction:reverse}.wave.flip svg.back{animation-direction:normal}
-/* כרטיסים אורגניים */
-.card,.cat,.opt,.step,.empty,.notice{border-radius:34px 52px 36px 56px/48px 34px 56px 38px;
- transition:transform .3s,border-color .3s,border-radius .65s ease}
-.card:nth-child(even),.cat:nth-child(even){border-radius:52px 34px 56px 36px/36px 54px 38px 52px}
-.card:hover,.cat:hover,.opt:hover{border-radius:56px 38px 60px 40px/40px 60px 42px 58px}
-.card,.cat{backdrop-filter:blur(12px) saturate(1.25);
- background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(62,230,196,.05) 55%,rgba(255,199,102,.07))}
-.avatar,.logo .orb{border-radius:58% 42% 55% 45%/52% 58% 42% 48%;animation:blobMorph 9s ease-in-out infinite alternate}
-input,select,textarea{border-radius:20px 26px 20px 28px/24px 20px 28px 20px}
-.sheet{border-radius:44px 44px 0 0/34px 34px 0 0}
-@media(min-width:700px){.sheet{border-radius:40px 54px 42px 58px/52px 40px 56px 42px}}
-/* מספרים 1-2-3 בתוך טיפות ענקיות */
-.flow-card{border-radius:64px 96px 70px 104px/88px 66px 100px 72px;
- animation:cardMorph 14s ease-in-out infinite alternate}
-.flow-card.s2{animation-delay:-5s}.flow-card.s3{animation-delay:-10s}
-@keyframes cardMorph{0%{border-radius:64px 96px 70px 104px/88px 66px 100px 72px}
- 50%{border-radius:96px 66px 104px 70px/68px 96px 72px 98px}
- 100%{border-radius:72px 104px 64px 92px/98px 74px 88px 66px}}
-.flow-card::before{content:"";position:absolute;top:-9%;inset-inline-end:-6%;
- width:min(430px,72vw);height:min(430px,72vw);pointer-events:none;opacity:.8;
- background:radial-gradient(circle at 36% 30%,rgba(255,240,200,.85),rgba(255,170,70,.45) 52%,rgba(255,110,50,.06) 74%);
- animation:blobMorph 11s ease-in-out infinite alternate}
-.flow-card.s2::before{background:radial-gradient(circle at 36% 30%,rgba(205,255,242,.85),rgba(62,230,196,.45) 52%,rgba(20,140,200,.06) 74%);animation-delay:-4s}
-.flow-card.s3::before{background:radial-gradient(circle at 36% 30%,rgba(240,226,255,.85),rgba(170,120,255,.45) 52%,rgba(255,110,180,.06) 74%);animation-delay:-8s}
-.flow-card .bignum{opacity:.55}
-.flow-card .num-badge{width:88px;height:88px;font-size:2.3rem;
- border-radius:62% 38% 55% 45%/48% 62% 38% 52%;
- animation:blobMorph 8s ease-in-out infinite alternate,dropBob 4.5s ease-in-out infinite}
-.flow-card.s2 .num-badge{background:radial-gradient(circle at 35% 30%,#e6fff6,var(--teal) 55%,#159a80);color:#04352a;animation-delay:-3s,-1.5s}
-.flow-card.s3 .num-badge{background:radial-gradient(circle at 35% 30%,#f3eaff,#b18cff 55%,#7a4dd6);color:#22084d;animation-delay:-6s,-3s}
-@keyframes dropBob{50%{translate:0 -9px}}
-.flow-source{border-radius:60% 40% 56% 44%/50% 60% 40% 50%;
- animation:sourcePulse 3.2s ease-in-out infinite,blobMorph 9s ease-in-out infinite alternate}
-.flow-node{border-radius:60% 40% 56% 44%/50% 60% 40% 50%}
-.chip{border-radius:60% 40% 55% 45%/70% 65% 35% 30%;border-radius:999px}
-@media(max-width:820px){.wave{height:52px;margin:-27px 0}.goo{display:none}
- .flow-card .num-badge{width:72px;height:72px;font-size:1.9rem}}
-@media(prefers-reduced-motion:reduce){
- .fluid-bg i,.blobs i,.bubbles i,.goo i,.wave svg,.flow-card,.flow-card::before,
- .flow-card .num-badge,.avatar,.logo .orb,h1 .hl,body{animation:none!important}
- .bubbles{display:none}}
-
-/* ===== פאנלים חופפים בלי רווחים + סגנון קלוד קוד לעצלנים + נוזל ===== */
-:root{--bg:#07060d;--panel:#100e1c;--panel2:#161329;--line:#2a2444;
- --gold:#e6c476;--gold2:#c9a24b;--purple:#8b5cf6;--purple2:#6d3df0;
- --text:#f4f0e4;--muted:#a89ec4}
-body{font-family:"Heebo","Segoe UI",system-ui,-apple-system,Arial,sans-serif;padding-bottom:0}
-header{background:linear-gradient(180deg,rgba(22,19,41,.95),rgba(16,14,28,.92));
- border-bottom:1px solid var(--line);border-radius:0}
-.bottomnav{background:rgba(16,14,28,.96);border-top:1px solid var(--line);border-radius:0}
-#flowCanvas{z-index:3}
-main{z-index:auto}
-/* כל חלק בדף הבית = פאנל מסך־מלא שנדבק, והבא עולה ומכסה אותו. אין רווחים. */
-.stack-panel,section.block.stack-panel,section.scene.stack-panel{position:sticky;top:var(--stick,0px);z-index:var(--z,1);
- min-height:100svh;margin:0;display:flex;align-items:center;overflow:hidden;
- padding:96px 0 88px;border-radius:38px 38px 0 0;border-top:1px solid rgba(230,196,118,.35);
- box-shadow:0 -28px 70px rgba(0,0,0,.65),0 -2px 0 rgba(139,92,246,.25);
- background-color:#0d0b1a;
- background-image:radial-gradient(rgba(139,92,246,.13) 1px,transparent 1.4px);
- background-size:26px 26px}
-.stack-panel:first-child{border-radius:0;border-top:0;box-shadow:none;padding-top:0}
-.stack-panel .inner{width:min(1120px,92vw);margin:0 auto;position:relative;z-index:2}
-.stack-panel .wave{position:absolute;top:0;left:0;right:0;height:46px;margin:0;z-index:1;opacity:.85}
-.stack-panel .wave svg{top:0;bottom:auto;transform:rotate(180deg)}
-@keyframes waveSlideR{to{transform:rotate(180deg) translateX(50%)}}
-.stack-panel .wave svg{animation:waveSlideR 13s linear infinite}
-.stack-panel .wave svg.back{animation-duration:21s;animation-direction:reverse}
-.panel-steps1{background:linear-gradient(165deg,#171233,#0d0b1a 58%,#1d1408)}
-.panel-steps2{background:linear-gradient(165deg,#0a2430,#0d0b1a 58%,#171233)}
-.panel-steps3{background:linear-gradient(165deg,#241040,#0d0b1a 58%,#0a2430)}
-.panel-cats{background:linear-gradient(170deg,#161329,#0d0b1a 65%)}
-.panel-reqs{background:linear-gradient(170deg,#0d1b2e,#0d0b1a 65%)}
-.panel-helpers{background:linear-gradient(170deg,#1c1233,#0d0b1a 65%)}
-.panel-end{flex-direction:column;justify-content:center;padding-bottom:0}
-.panel-end footer{position:relative;z-index:2;width:100%;margin-top:56px;
- background:rgba(7,6,13,.72);border-top:1px solid var(--line)}
-/* שלב = פאנל בפני עצמו: 2 עולה על 1, 3 עולה על 2 */
-.step-panel .flow-card{position:relative;top:auto;width:min(820px,100%);margin:0 auto;
- background:linear-gradient(160deg,rgba(22,19,41,.92),rgba(16,14,28,.94));
- border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 44px rgba(139,92,246,.18)}
-.step-panel .kicker{text-align:center;color:var(--gold)}
-.step-panel .step-intro{text-align:center;color:var(--muted);max-width:640px;
- margin:0 auto 26px;font-size:1.08rem}
-/* כרטיסים/כפתורים ברוח קלוד קוד לעצלנים, עם פינות נוזליות */
-.card,.cat{background:linear-gradient(160deg,var(--panel2),var(--panel));
- border:1px solid var(--line)}
-.card:hover,.cat:hover{border-color:var(--gold2)}
-.cat .ic{color:var(--gold)}
-.kicker{color:var(--purple);letter-spacing:.04em}
-.kicker .flow-node{background:radial-gradient(circle at 35% 30%,#fff,var(--purple) 60%,var(--purple2));
- box-shadow:0 0 14px rgba(139,92,246,.9),0 0 34px rgba(230,196,118,.5)}
-.btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503;
- border-radius:16px;box-shadow:0 6px 22px rgba(230,196,118,.28)}
-.btn:hover{border-radius:22px 14px 24px 16px/16px 24px 14px 22px}
-.btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text);box-shadow:none}
-.btn.ghost:hover{border-color:var(--gold2)}
-nav.main button:hover,nav.main button.on{background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff}
-.tabs button.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503}
-.chip{background:rgba(139,92,246,.16);color:#c4a8ff;border-color:rgba(139,92,246,.4)}
-input,select,textarea{background:var(--panel);border:1px solid var(--line)}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
-.sheet{background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line)}
-h1 .hl{background:linear-gradient(90deg,var(--gold),#fff0c9,var(--purple),var(--gold2),var(--gold));
- background-size:260% 100%;-webkit-background-clip:text;background-clip:text}
-@media(max-width:820px){
- .stack-panel,section.block.stack-panel,section.scene.stack-panel{padding:84px 0 104px;border-radius:30px 30px 0 0}
- .stack-panel:first-child,section.scene.stack-panel:first-child{padding-top:0;border-radius:0}
- .grid.cats{grid-template-columns:repeat(3,1fr);gap:10px}
- .cat{padding:14px 6px}.cat .ic{font-size:1.7rem;margin-bottom:4px}
- .cat b{font-size:.86rem;line-height:1.25;display:block}}
-@media(prefers-reduced-motion:reduce){
- .stack-panel{position:relative;top:auto}
- .stack-panel .wave svg{animation:none!important}}
-
-/* ===== תיקון ערימה: פאנלים אטומים לגמרי, נוזל בתוך הפאנל מאחורי התוכן ===== */
-/* נהר האור הקבוע לא מרחף מעל פאנלים/טקסט — הנוזל חי בתוך כל פאנל */
-#flowCanvas{display:none!important}
-.fluid-bg{z-index:0}
-.fluid-bg i{opacity:.28}
-/* כל פאנל: רקע אטום מלא, בלי פינות שקופות, שכבות ברורות */
-.stack-panel,section.block.stack-panel,section.scene.stack-panel{
- isolation:isolate;border-radius:0;background-color:#0d0b1a;opacity:1}
-.stack-panel:first-child{background:linear-gradient(170deg,#14102a,#0d0b1a 60%,#0a1a24)}
-.panel-cats{background:linear-gradient(170deg,#161329,#0d0b1a 65%)}
-.panel-reqs{background:linear-gradient(170deg,#0d1b2e,#0d0b1a 65%)}
-.panel-helpers{background:linear-gradient(170deg,#1c1233,#0d0b1a 65%)}
-.panel-end{background:linear-gradient(170deg,#1a1233,#0d0b1a 60%,#14102a)}
-/* תמונות רקע וצעיף: מאחורי הכול, כהים, לא מציפים זהב */
-.stack-panel .bgimg{z-index:0;opacity:.32}
-.stack-panel .veil{z-index:0;background:linear-gradient(180deg,rgba(13,11,26,.88),rgba(13,11,26,.78) 45%,rgba(13,11,26,.94))}
-/* blobs/בועות/גלים: בתוך הפאנל, מאחורי התוכן, עמומים ולא על טקסט */
-.stack-panel .blobs{z-index:0;opacity:.5}
-.stack-panel .blobs i{opacity:.30!important;mix-blend-mode:normal;filter:blur(30px)}
-.stack-panel .bubbles{z-index:0;opacity:.55}
-.stack-panel .wave{z-index:1;opacity:.6}
-.stack-panel .inner{z-index:2}
-.panel-end footer{background:#0a0816;z-index:2}
-/* כרטיסים אטומים וחדים — בלי שקיפות ובלי blur מטשטש */
-.step-panel .flow-card{background:linear-gradient(160deg,#1b1736,#100e1c 70%);backdrop-filter:none;-webkit-backdrop-filter:none}
-.card,.cat{background:linear-gradient(160deg,#1a1633,#100e1c);backdrop-filter:none;-webkit-backdrop-filter:none}
-.empty{background:#100e1c}
-.flow-card .bignum{opacity:.22}
-@media(max-width:820px){.stack-panel,section.block.stack-panel,section.scene.stack-panel{border-radius:0}
- .stack-panel .blobs{opacity:.38}}
+/* WhatsApp steps */
+.wa-chat{max-width:560px;margin:26px auto 0;background:#0b141a;border:1px solid #1f2c34;border-radius:18px;padding:18px 14px 14px;box-shadow:0 24px 60px rgba(0,0,0,.45);background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.4px);background-size:22px 22px;text-align:right}
+.wa-head{display:flex;align-items:center;gap:10px;padding:2px 4px 14px;border-bottom:1px solid #1f2c34;margin-bottom:16px}
+.wa-ava{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#25d366,#128c7e);display:grid;place-items:center;font-size:1.25rem;flex:none}
+.wa-head b{color:#e9edef;font-size:1.02rem;display:block}
+.wa-head span{color:#8696a0;font-size:.8rem}
+.wa-msgs{display:flex;flex-direction:column;gap:10px;min-height:300px}
+.wa-msg{position:relative;max-width:86%;align-self:flex-start;background:#005c4b;color:#e7ffdb;border-radius:10px;border-start-start-radius:0;padding:9px 12px 7px;box-shadow:0 1px 2px rgba(0,0,0,.35);opacity:0;transform:translateY(18px) scale(.96);transform-origin:bottom right}
+.wa-msg::before{content:"";position:absolute;top:0;inset-inline-start:-8px;border:5px solid transparent;border-top-color:#005c4b;border-inline-end-color:#005c4b}
+.wa-msg.white{background:#1f2c34;color:#e9edef}
+.wa-msg.white::before{border-top-color:#1f2c34;border-inline-end-color:#1f2c34}
+.wa-msg.show{opacity:1;transform:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,1.4,.4,1)}
+.wa-name{color:#53bdeb;font-weight:700;font-size:.82rem;margin-bottom:3px}
+.wa-num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#25d366;color:#052e16;font-weight:950;font-size:1.05rem;margin-inline-end:8px;vertical-align:middle}
+.wa-msg h3{display:inline;font-size:1.12rem;color:#fff}
+.wa-msg p{margin:6px 0 2px;color:#d7e8dd;line-height:1.55;font-size:.97rem}
+.wa-meta{text-align:left;color:#a8c8b8;font-size:.72rem;margin-top:3px;direction:ltr}
+.wa-meta .ticks{color:#53bdeb;font-weight:900;letter-spacing:-3px;margin-inline-start:4px}
+.wa-typing{align-self:flex-start;background:#1f2c34;border-radius:10px;border-start-start-radius:0;padding:13px 16px;display:none;gap:5px}
+.wa-typing.on{display:flex}
+.wa-typing i{width:8px;height:8px;border-radius:50%;background:#8696a0;animation:waDot 1s infinite}
+.wa-typing i:nth-child(2){animation-delay:.15s}.wa-typing i:nth-child(3){animation-delay:.3s}
+@keyframes waDot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.wa-replay{margin-top:14px;background:none;border:1px solid #2a3942;color:#aebac1;border-radius:999px;padding:7px 16px;cursor:pointer;font:inherit;font-size:.88rem}
+.wa-replay:hover{color:#25d366;border-color:#25d366}
+@media(prefers-reduced-motion:reduce){.wa-msg{opacity:1;transform:none}.wa-typing{display:none!important}}
 </style>
 </head>
 <body>
@@ -367,12 +134,6 @@ h1 .hl{background:linear-gradient(90deg,var(--gold),#fff0c9,var(--purple),var(--
 <nav class="main" id="topnav"></nav><div class="hactions" id="hactions"></div>
 </div></header>
 <nav class="bottomnav" id="bottomnav"></nav>
-<div class="fluid-bg" aria-hidden="true"><i></i><i></i><i></i></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>
-<feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter>
-</defs></svg>
-<canvas id="flowCanvas" aria-hidden="true"></canvas>
 <main id="app"></main>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
@@ -427,91 +188,32 @@ function renderNav(){
 async function refreshMe(){if(!token){me=null;return}
  try{me=await api('/api/me')}catch{token='';localStorage.removeItem('my_token');me=null}
  if(me){try{const cs=await api('/api/conversations');unread=cs.reduce((a,c)=>a+(c.unread||0),0)}catch{unread=0}}}
-
-/* ===== זרם האור: נהר זהב־טורקיז שיורד עם הגלילה לאורך דף הבית ===== */
-const flowCv=$('#flowCanvas'),flowCtx=flowCv.getContext?flowCv.getContext('2d'):null;
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let flowW=0,flowH=0,flowRaf=0;
-function flowResize(){if(!flowCtx)return;const d=Math.min(devicePixelRatio||1,2);
- flowW=innerWidth;flowH=innerHeight;
- flowCv.width=flowW*d;flowCv.height=flowH*d;
- flowCv.style.width=flowW+'px';flowCv.style.height=flowH+'px';
- flowCtx.setTransform(d,0,0,d,0,0);
- if(reducedMotion.matches)drawFlow(0,true)}
-function flowX(docY){return flowW*(0.5+0.30*Math.sin(docY*0.0015)+0.07*Math.sin(docY*0.0037))}
-function flowPath(y0,y1,scrollY){flowCtx.beginPath();
- for(let y=y0;y<=y1;y+=9){const x=flowX(scrollY+y);y===y0?flowCtx.moveTo(x,y):flowCtx.lineTo(x,y)}}
-function drawFlow(t,still){
- if(!flowCtx||view!=='home')return;
- const sy=still?0:scrollY,head=flowH*0.58;
- flowCtx.clearRect(0,0,flowW,flowH);
- flowCtx.lineCap='round';flowCtx.lineJoin='round';
- /* הנהר המלא — עמום, מחכה לזרום */
- flowPath(-60,flowH+60,sy);
- flowCtx.strokeStyle='rgba(62,230,196,.07)';flowCtx.lineWidth=76;flowCtx.stroke();
- flowCtx.strokeStyle='rgba(255,199,102,.08)';flowCtx.lineWidth=42;flowCtx.stroke();
- /* החלק שכבר זרם — עד אמצע המסך, זוהר */
- const grad=flowCtx.createLinearGradient(0,-60,0,head);
- grad.addColorStop(0,'rgba(255,214,130,.85)');
- grad.addColorStop(.65,'rgba(255,170,80,.8)');
- grad.addColorStop(1,'rgba(62,230,196,.9)');
- flowPath(-60,head,sy);
- flowCtx.strokeStyle='rgba(62,230,196,.16)';flowCtx.lineWidth=92;flowCtx.stroke();
- flowCtx.strokeStyle=grad;flowCtx.lineWidth=34;flowCtx.stroke();
- flowCtx.strokeStyle='rgba(255,248,225,.75)';flowCtx.lineWidth=8;flowCtx.stroke();
- /* פסים נעים לאורך הזרם — כיוון הירידה */
- if(!still){flowPath(-60,head,sy);
-  flowCtx.setLineDash([2,26]);flowCtx.lineDashOffset=-(t*0.09)%28;
-  flowCtx.strokeStyle='rgba(255,255,255,.55)';flowCtx.lineWidth=11;flowCtx.stroke();
-  flowCtx.setLineDash([])}
- /* ראש הזרם — כדור אור שמוביל את הירידה */
- const hx=flowX(sy+head);
- const hg=flowCtx.createRadialGradient(hx,head,0,hx,head,52);
- hg.addColorStop(0,'rgba(255,252,235,.95)');hg.addColorStop(.25,'rgba(255,205,110,.65)');
- hg.addColorStop(.6,'rgba(62,230,196,.28)');hg.addColorStop(1,'rgba(62,230,196,0)');
- flowCtx.fillStyle=hg;flowCtx.beginPath();flowCtx.arc(hx,head,52,0,7);flowCtx.fill();
- /* חלקיקי אור שנסחפים למטה בזרם */
- const docH=Math.max(document.documentElement.scrollHeight,flowH);
- for(let i=0;i<64;i++){
-  const seed=(i*2654435761)%1000/1000,seed2=(i*40503)%1000/1000;
-  let dy=(seed*docH+(still?0:t*(0.035+seed2*0.05)))%docH;
-  const y=dy-sy;if(y<-30||y>flowH+30)continue;
-  const off=(seed2-.5)*96,x=flowX(dy)+off;
-  const r=2+seed*5.5,near=y<head;
-  flowCtx.fillStyle=near?(i%3?'rgba(255,222,150,.9)':'rgba(140,255,228,.9)'):'rgba(160,200,220,.35)';
-  flowCtx.beginPath();flowCtx.arc(x,y,r,0,7);flowCtx.fill();
-  if(near&&i%4===0){flowCtx.fillStyle='rgba(255,205,110,.16)';
-   flowCtx.beginPath();flowCtx.arc(x,y,r*4.2,0,7);flowCtx.fill()}}
- /* כרטיסי 1-2-3 שנערמו מתכווצים מעט כשהבא יורד עליהם */
- if(!still)$$('.flow-card').forEach((card,i,cards)=>{
-  const next=cards[i+1];if(!next){card.style.transform='';card.style.filter='';return}
-  const r=card.getBoundingClientRect(),nr=next.getBoundingClientRect();
-  const cover=Math.min(1,Math.max(0,(r.bottom-nr.top)/Math.max(1,r.height)));
-  card.style.transform=`scale(${1-cover*0.055}) translateY(${-cover*10}px)`;
-  card.style.filter=''});
-}
-function flowLoop(t){if(view!=='home'||document.hidden){flowRaf=0;return}
- drawFlow(t,false);flowRaf=requestAnimationFrame(flowLoop)}
-function flowStart(){flowCv.style.display=view==='home'?'block':'none';
- if(view!=='home')return;
- flowResize();
- if(reducedMotion.matches){drawFlow(0,true);return}
- if(!flowRaf)flowRaf=requestAnimationFrame(flowLoop)}
-addEventListener('resize',flowResize,{passive:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)flowStart()});
-
-
-/* פאנלים חופפים: פאנל ארוך ממסך נדבק רק אחרי שכל התוכן שלו נראה */
-function layoutPanels(){
- const panels=$$('.stack-panel');if(!panels.length)return;
- if(reducedMotion.matches){panels.forEach(p=>p.style.removeProperty('--stick'));return}
- panels.forEach(p=>{const h=p.offsetHeight;
-  p.style.setProperty('--stick',Math.min(0,innerHeight-h)+'px')});
-}
-addEventListener('resize',()=>layoutPanels(),{passive:true});
-function go(v){view=v;window.scrollTo({top:0});renderNav();flowStart();
+function go(v){view=v;window.scrollTo({top:0});renderNav();
  ({home:viewHome,requests:viewRequests,helpers:viewHelpers,my:viewMy,messages:viewMessages,admin:viewAdmin}[v]||viewHome)()}
-function observeReveals(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+
+let waTimers=[];
+function playWaSteps(){
+ const box=$('#waMsgs');if(!box)return;
+ const msgs=$$('#waMsgs .wa-msg'),typing=$('#waTyping');
+ waTimers.forEach(clearTimeout);waTimers=[];
+ const now=new Date(),hh=String(now.getHours()).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0');
+ msgs.forEach(m=>{m.classList.remove('show');const t=m.querySelector('.wa-time');if(t)t.textContent=hh+':'+mm});
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){msgs.forEach(m=>m.classList.add('show'));return}
+ let delay=250;
+ msgs.forEach(m=>{
+  waTimers.push(setTimeout(()=>{box.appendChild(typing);typing.classList.add('on')},delay));
+  delay+=850;
+  waTimers.push(setTimeout(()=>{typing.classList.remove('on');box.insertBefore(m,typing);m.classList.add('show')},delay));
+  delay+=650;
+ });
+}
+function observeWaSteps(){
+ const el=$('#waChat');if(!el)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){playWaSteps();return}
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){playWaSteps();io.disconnect()}}),{threshold:.25});
+ io.observe(el);
+}
+function observeReveals(){observeWaSteps();const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
  $$('.reveal').forEach(el=>io.observe(el))}
 let ticking=false;
 addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;
@@ -521,89 +223,65 @@ addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFr
  const h=document.documentElement,p=h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight);
  document.body.style.background=`hsl(${228-p*36} 62% ${5+p*4}%)`;
 })},{passive:true});
-
-/* מפריד גלי נוזל בין סקשנים */
-function waveDiv(flip){const path='M0,64 C180,110 360,14 540,58 C720,102 900,18 1080,58 C1260,98 1440,20 1620,58 C1800,96 1980,22 2160,58 C2340,94 2520,24 2700,58 L2700,120 L0,120 Z';
- return `<div class="wave ${flip?'flip':''}" aria-hidden="true">
- <svg class="back" viewBox="0 0 2700 120" preserveAspectRatio="none"><path d="${path}" fill="rgba(62,230,196,.20)"/></svg>
- <svg viewBox="0 0 2700 120" preserveAspectRatio="none"><path d="${path}" fill="rgba(255,190,90,.16)"/></svg></div>`}
-function bubbles(n){let h='<div class="bubbles" aria-hidden="true">';
- for(let i=0;i<n;i++){const sz=8+(i*37)%30,left=(i*53)%96,dur=11+(i*29)%14,del=-(i*17)%16;
-  h+=`<i style="width:${sz}px;height:${sz}px;left:${left}%;animation-duration:${dur}s;animation-delay:${del}s"></i>`}
- return h+'</div>'}
 async function viewHome(){
  $('#app').innerHTML=`
- <section class="scene stack-panel" style="--z:1"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/hero-network.jpg)"></div><div class="veil"></div>
-  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="goo" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(16)}
-  <div class="inner hero-flow"><div class="flow-source reveal" aria-hidden="true"></div>
-  <div class="kicker reveal">✨ עידן הבינה המלאכותית — אבל העזרה אנושית</div>
+ <section class="scene"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/hero-network.jpg)"></div><div class="veil"></div>
+  <div class="inner"><div class="kicker reveal">✨ עידן הבינה המלאכותית — אבל העזרה אנושית</div>
   <h1 class="reveal">צריכים עזרה?<br><span class="hl">יש מי שיכול לעזור.</span></h1>
   <p class="lead reveal">מוצאים אנשים שיכולים לעזור לכם במשימות הקטנות והגדולות של החיים — בכסף או בהתנדבות, קרוב לבית.</p>
   <div class="cta-row reveal"><button class="btn" onclick="needHelp()">🙋 אני צריך עזרה</button>
   <button class="btn ghost" onclick="wantHelp()">🤝 אני רוצה לעזור</button></div>
-  <div class="scrollhint">גללו למטה ↓ הנוזל מתחיל לזרום</div></div></section>
+  <div class="scrollhint">גללו למטה ↓ הסיפור מתחיל</div></div></section>
 
- <section class="stack-panel step-panel panel-steps1" style="--z:2">
-  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(10)}
-  <div class="inner"><div class="kicker reveal"><span class="flow-node"></span>איך זה עובד — שלב 1 מתוך 3</div>
-  <p class="step-intro reveal">מישהו צריך עזרה. מישהו אחר בדיוק יכול. גללו — והמספרים יעלו אחד על השני.</p>
-  <article class="flow-card s1"><div class="bignum" aria-hidden="true">1</div>
-    <div class="num-badge">1</div><h3>מפרסמים בקשת עזרה</h3>
-    <p>בוחרים קטגוריה, כותבים מה צריך, ובוחרים: בכסף או בהתנדבות — וכמה סכום. הבקשה נכנסת לזרם, וכולם יכולים לראות אותה.</p>
-    <span class="flow-tag">🙋 אני צריך עזרה</span></article></div></section>
+ <section class="scene"><div class="bgimg" data-parallax="0.2" style="background-image:url(img/robot-help.jpg)"></div><div class="veil"></div>
+  <div class="inner"><div class="story-num reveal">01</div>
+  <h2 class="reveal">מישהו צריך עזרה.<br>מישהו אחר בדיוק יכול.</h2>
+  <p class="sub reveal">תיקון בבית, מחשב תקוע, הרכבת ארון, לימוד, שליחות — מפרסמים בקשה, והמערכת מחברת בין האנשים הנכונים.</p>
+  <div class="wa-chat" id="waChat">
+   <div class="wa-head"><div class="wa-ava">🤝</div><div><b>מי יכול לעזור לי</b><span>מחובר/ת</span></div></div>
+   <div class="wa-msgs" id="waMsgs">
+    <div class="wa-msg"><div class="wa-name">מי יכול לעזור לי</div><span class="wa-num">1</span><h3>מפרסמים בקשת עזרה</h3><p>בוחרים קטגוריה, כותבים מה צריך, ובוחרים: בכסף או בהתנדבות.</p><div class="wa-meta"><span class="wa-time"></span><span class="ticks">✓✓</span></div></div>
+    <div class="wa-msg white"><div class="wa-name">מי יכול לעזור לי</div><span class="wa-num">2</span><h3>מקבלים הצעות מאנשים</h3><p>עוזרים מהאזור מציעים מחיר וזמינות — משווים ובוחרים.</p><div class="wa-meta"><span class="wa-time"></span><span class="ticks">✓✓</span></div></div>
+    <div class="wa-msg"><div class="wa-name">מי יכול לעזור לי</div><span class="wa-num">3</span><h3>מתחברים ומשלימים</h3><p>מדברים בצ'אט פנימי או בוואטסאפ, המשימה מתבצעת, ומדרגים זה את זה.</p><div class="wa-meta"><span class="wa-time"></span><span class="ticks">✓✓</span></div></div>
+    <div class="wa-typing" id="waTyping"><i></i><i></i><i></i></div>
+   </div>
+   <button class="wa-replay" onclick="playWaSteps()">↻ נגן שוב</button>
+  </div></div></section>
 
- <section class="stack-panel step-panel panel-steps2" style="--z:3">
-  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(10)}
-  <div class="inner"><div class="kicker reveal"><span class="flow-node"></span>איך זה עובד — שלב 2 מתוך 3</div>
-  <article class="flow-card s2"><div class="bignum" aria-hidden="true">2</div>
-    <div class="num-badge">2</div><h3>מקבלים הצעות מאנשים</h3>
-    <p>עוזרים מהאזור מציעים מחיר וזמינות, בכסף או בהתנדבות. משווים את ההצעות, רואים דירוגים — ובוחרים את האדם הנכון.</p>
-    <span class="flow-tag">🤝 הצעות מעוזרים אמיתיים</span></article></div></section>
-
- <section class="stack-panel step-panel panel-steps3" style="--z:4">
-  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(10)}
-  <div class="inner"><div class="kicker reveal"><span class="flow-node"></span>איך זה עובד — שלב 3 מתוך 3</div>
-  <article class="flow-card s3"><div class="bignum" aria-hidden="true">3</div>
-    <div class="num-badge">3</div><h3>מתחברים ומשלימים</h3>
-    <p>מדברים בצ'אט פנימי או בוואטסאפ, המשימה מתבצעת, ומדרגים זה את זה. הזרם ממשיך — לעזרה הבאה.</p>
-    <span class="flow-tag">💛 משימה הושלמה</span></article></div></section>
-
- <section class="block stack-panel panel-cats" style="--z:5">${waveDiv(1)}<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(8)}<div class="bgimg" data-parallax="0.15" style="background-image:url(img/chip-city.jpg)"></div><div class="veil"></div>
-  <div class="inner"><div class="kicker reveal"><span class="flow-node"></span>🤖 כל הדברים שאפשר לעזור בהם</div>
+ <section class="block"><div class="bgimg" data-parallax="0.15" style="background-image:url(img/chip-city.jpg)"></div><div class="veil"></div>
+  <div class="inner"><div class="kicker reveal">🤖 כל הדברים שאפשר לעזור בהם</div>
   <h2 class="reveal">במה אפשר לעזור?</h2>
   <p class="sub reveal">מהברגה קטנה ועד בינה מלאכותית ואתרים — בחרו קטגוריה וראו בקשות פתוחות.</p>
   <div class="grid cats" id="homeCats"><div class="empty">טוען קטגוריות…</div></div></div></section>
 
- <section class="block stack-panel panel-reqs" style="--z:6">${waveDiv()}<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(8)}<div class="inner">
-  <div class="kicker reveal"><span class="flow-node"></span>📋 עכשיו באתר</div><h2 class="reveal">בקשות אחרונות</h2>
+ <section class="block"><div class="inner">
+  <div class="kicker reveal">📋 עכשיו באתר</div><h2 class="reveal">בקשות אחרונות</h2>
   <div id="homeReqs"><div class="empty">טוען בקשות…</div></div>
   <div style="text-align:center;margin-top:28px"><button class="btn ghost" onclick="go('requests')">כל הבקשות ←</button></div>
  </div></section>
 
- <section class="block stack-panel panel-helpers" style="--z:7">${waveDiv(1)}<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(8)}<div class="inner">
-  <div class="kicker reveal"><span class="flow-node"></span>🤝 האנשים</div><h2 class="reveal">אנשים שעוזרים</h2>
+ <section class="block"><div class="inner">
+  <div class="kicker reveal">🤝 האנשים</div><h2 class="reveal">אנשים שעוזרים</h2>
   <div id="homeHelpers"><div class="empty">טוען עוזרים…</div></div>
  </div></section>
 
- <section class="scene stack-panel panel-end" style="--z:8"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/handshake-globe.jpg)"></div><div class="veil"></div>
-  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(12)}
+ <section class="scene"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/handshake-globe.jpg)"></div><div class="veil"></div>
   <div class="inner" style="text-align:center"><div class="story-num reveal">💛</div>
   <h2 class="reveal" style="font-size:clamp(2.2rem,6.5vw,4.4rem)">לפעמים כל מה שצריך<br>הוא אדם אחד שיעזור.</h2>
   <p class="lead reveal" style="margin-inline:auto">הצטרפו למעגל — פרסמו בקשה, או היו האדם הזה בשביל מישהו אחר.</p>
   <div class="cta-row reveal" style="justify-content:center"><button class="btn" onclick="needHelp()">פרסום בקשת עזרה</button>
-  <button class="btn ghost" onclick="wantHelp()">הצטרפות למעגל העוזרים</button></div></div>
- <footer>מי יכול לעזור לי · צריכים עזרה? תמיד יש מישהו שיכול לעזור. 💛</footer></section>`;
- observeReveals();layoutPanels();setTimeout(layoutPanels,350);
+  <button class="btn ghost" onclick="wantHelp()">הצטרפות למעגל העוזרים</button></div></div></section>
+ <footer>מי יכול לעזור לי · צריכים עזרה? תמיד יש מישהו שיכול לעזור. 💛</footer>`;
+ observeReveals();
  try{cats=await api('/api/categories')}catch{cats=[]}
  const hc=$('#homeCats');if(hc)hc.innerHTML=cats.map(c=>`<button class="cat reveal" onclick="goRequests('${c.id}')"><span class="ic">${esc(c.icon)}</span><b>${esc(c.name)}</b></button>`).join('')||'<div class="empty">אין קטגוריות עדיין</div>';
- observeReveals();layoutPanels();
+ observeReveals();
  try{const rs=await api('/api/requests?status=open');
   const el=$('#homeReqs');if(el)el.innerHTML=rs.length?`<div class="grid cards">${rs.slice(0,6).map(reqCard).join('')}</div>`
-   :`<div class="empty"><div class="big">🌱</div>עוד אין בקשות פתוחות — היו הראשונים לפרסם!<br><br><button class="btn" onclick="needHelp()">פרסום בקשת עזרה</button></div>`}catch{}layoutPanels();
+   :`<div class="empty"><div class="big">🌱</div>עוד אין בקשות פתוחות — היו הראשונים לפרסם!<br><br><button class="btn" onclick="needHelp()">פרסום בקשת עזרה</button></div>`}catch{}
  try{const hs=await api('/api/helpers');
   const el=$('#homeHelpers');if(el)el.innerHTML=hs.length?`<div class="grid cards">${hs.slice(0,6).map(helperCard).join('')}</div>`
-   :`<div class="empty"><div class="big">🤝</div>מעגל העוזרים מתחיל עכשיו — הצטרפו ראשונים!<br><br><button class="btn" onclick="wantHelp()">אני רוצה לעזור</button></div>`}catch{}layoutPanels();
+   :`<div class="empty"><div class="big">🤝</div>מעגל העוזרים מתחיל עכשיו — הצטרפו ראשונים!<br><br><button class="btn" onclick="wantHelp()">אני רוצה לעזור</button></div>`}catch{}
 }
 function needHelp(){if(me)startPublish();else{pendingRole='seeker';openAuth('register')}}
 function wantHelp(){if(me)go('requests');else{pendingRole='helper';openAuth('register')}}
