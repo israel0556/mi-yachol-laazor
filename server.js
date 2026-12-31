@@ -86,8 +86,9 @@ app.get('/api/categories', async (req, res) => res.json(await q('SELECT * FROM m
 /* הודעת המנהל (״כמה מילים מהמנהל״) — נקראת לכולם, נערכת רק בידי מנהל */
 app.get('/api/site', async (req, res) => {
   const row = await one("SELECT value FROM my_settings WHERE key='admin_message'");
-  const admin = await one('SELECT name FROM my_users WHERE is_admin=1 ORDER BY created_at LIMIT 1');
-  res.json({ adminMessage: row ? row.value : '', adminName: admin ? admin.name : '' });
+  const admin = await one('SELECT name, phone FROM my_users WHERE is_admin=1 ORDER BY created_at LIMIT 1');
+  res.json({ adminMessage: row ? row.value : '', adminName: admin ? admin.name : '',
+    ...(admin && admin.phone ? { adminPhone: admin.phone } : {}) });
 });
 
 app.post('/api/auth/register', async (req, res) => {
