@@ -40,6 +40,18 @@ function verifyToken(token) {
     return d.exp > Date.now() ? d : null;
   } catch { return null; }
 }
+/* פתיחת ניהול: טוקן נפרד וקצר (שעה) שניתן רק למנהל אחרי הזנת סיסמת החשבון שוב */
+const ADMIN_UNLOCK_MS = 60 * 60 * 1000;
+function makeAdminToken(user) {
+  const exp = Date.now() + ADMIN_UNLOCK_MS;
+  const payload = Buffer.from(JSON.stringify({ id: user.id, scope: 'admin', exp })).toString('base64url');
+  return { token: payload + '.' + crypto.createHmac('sha256', SECRET).update(payload).digest('base64url'), exp };
+}
+function passMatches(pass, u) {
+  const a = Buffer.from(hashPass(pass, u.pass_salt), 'hex');
+  const b = Buffer.from(String(u.pass_hash || ''), 'hex');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 async function auth(req, res, next) {
   const t = verifyToken((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
   if (!t) return res.status(401).json({ error: 'צריך להתחבר' });
@@ -323,8 +335,34 @@ app.post('/api/block', auth, async (req, res) => {
   res.json({ ok: true });
 });
 
+/* ניהול נעול: גם מנהל מחובר חייב לפתוח עם סיסמת החשבון (טוקן פתיחה לשעה).
+   משתמש רגיל מקבל 403 תמיד, בלי שום נתוני ניהול. */
+const unlockFails = new Map(); // key -> {count, lockedUntil}
+app.post('/api/admin/unlock', auth, async (req, res) => {
+  if (!req.user.is_admin)
+    return res.status(403).json({ error: '🔐 גישה למנהל המערכת בלבד', locked: true });
+  const key = req.user.id + '|' + (req.ip || '');
+  const rec = unlockFails.get(key);
+  if (rec && rec.lockedUntil > Date.now())
+    return res.status(429).json({ error: 'יותר מדי ניסיונות שגויים — נסו שוב בעוד כמה דקות', locked: true });
+  const pass = String(req.body.password || '');
+  if (!pass || !passMatches(pass, req.user)) {
+    const count = (rec ? rec.count : 0) + 1;
+    unlockFails.set(key, { count, lockedUntil: count >= 5 ? Date.now() + 15 * 60 * 1000 : 0 });
+    return res.status(401).json({ error: count >= 5
+      ? 'סיסמה שגויה — הניהול ננעל ל־15 דקות'
+      : 'סיסמה שגויה, נסו שוב', locked: true });
+  }
+  unlockFails.delete(key);
+  const { token, exp } = makeAdminToken(req.user);
+  res.json({ ok: true, adminToken: token, exp });
+});
 function adminOnly(req, res, next) {
-  if (!req.user.is_admin) return res.status(403).json({ error: 'למנהלים בלבד' });
+  if (!req.user.is_admin)
+    return res.status(403).json({ error: '🔐 גישה למנהל המערכת בלבד', locked: true });
+  const t = verifyToken(req.headers['x-admin-token'] || '');
+  if (!t || t.scope !== 'admin' || t.id !== req.user.id)
+    return res.status(403).json({ error: '🔐 הניהול נעול — הזינו את סיסמת החשבון כדי לפתוח', locked: true });
   next();
 }
 app.put('/api/admin/message', auth, adminOnly, async (req, res) => {
