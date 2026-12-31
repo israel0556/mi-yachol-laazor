@@ -15,6 +15,16 @@ app.use(express.static(path.join(__dirname, 'public')));
 const uid = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
 const clean = (v, max = 500) => String(v == null ? '' : v).trim().slice(0, max);
+/* נרמול מספר ישראלי לפורמט בינלאומי 972... (ללא +), או null אם לא תקין.
+   מקבל 05X-XXXXXXX, +972..., 972..., וגם קווי 02/03/04/08/09 ו-07X. */
+function normalizePhone(v) {
+  let d = String(v == null ? '' : v).replace(/\D/g, '');
+  if (d.startsWith('00972')) d = d.slice(2);
+  if (d.startsWith('972')) d = '0' + d.slice(3);
+  if (/^05\d{8}$/.test(d) || /^07\d{8}$/.test(d)) return '972' + d.slice(1); // נייד / VoIP
+  if (/^0[23489]\d{7}$/.test(d)) return '972' + d.slice(1); // קווי
+  return null;
+}
 
 function hashPass(pass, salt) { return crypto.scryptSync(pass, salt, 64).toString('hex'); }
 function makeToken(user) {
@@ -47,21 +57,24 @@ async function userStats(userId) {
     WHERE r.status='completed' AND (o.user_id=? OR r.user_id=?)`, [userId, userId]);
   return { rating: Math.round(Number(r.a) * 10) / 10, ratingsCount: Number(r.c), completed: Number(done.c) };
 }
-async function publicUser(u, withEmail) {
+/* withEmail=true => הבעלים עצמו או מנהל: כולל אימייל וטלפון.
+   withPhone=true => צופה מחובר: כולל טלפון לוואטסאפ. אנונימי לא רואה טלפון לעולם. */
+async function publicUser(u, withEmail, withPhone) {
   const s = await userStats(u.id);
   return { id: u.id, name: u.name, city: u.city, areas: u.areas, skills: u.skills,
     availability: u.availability, bio: u.bio, isAdmin: !!u.is_admin,
     role: u.role || '', payMode: u.pay_mode || '', priceAmount: u.price_amount || '', priceUnit: u.price_unit || '',
-    ...(withEmail ? { email: u.email } : {}), ...s };
+    ...(withEmail ? { email: u.email, phone: u.phone || '' } : {}),
+    ...(!withEmail && withPhone && u.phone ? { phone: u.phone } : {}), ...s };
 }
-async function requestView(r) {
+async function requestView(r, viewer) {
   const owner = await one('SELECT * FROM my_users WHERE id=?', [r.user_id]);
   const cat = await one('SELECT * FROM my_categories WHERE id=?', [r.category_id]);
   const offers = await one('SELECT COUNT(*) AS c FROM my_offers WHERE request_id=?', [r.id]);
   return { id: r.id, title: r.title, description: r.description, city: r.city,
     neededDate: r.needed_date, budget: r.budget, payMode: r.pay_mode || '', image: r.image, status: r.status,
     category: cat ? { id: cat.id, name: cat.name, icon: cat.icon } : null,
-    owner: owner ? await publicUser(owner) : null, offersCount: Number(offers.c),
+    owner: owner ? await publicUser(owner, false, !!viewer) : null, offersCount: Number(offers.c),
     chosenOfferId: r.chosen_offer_id, createdAt: r.created_at };
 }
 
@@ -75,6 +88,9 @@ app.post('/api/auth/register', async (req, res) => {
   const name = clean(req.body.name, 80), email = clean(req.body.email, 120).toLowerCase(), pass = String(req.body.password || '');
   if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || pass.length < 6)
     return res.status(400).json({ error: 'מלאו שם, אימייל תקין וסיסמה של 6 תווים לפחות' });
+  const phone = normalizePhone(req.body.phone);
+  if (!phone)
+    return res.status(400).json({ error: 'מלאו מספר טלפון ישראלי תקין, למשל 050-1234567 — כדי שאפשר יהיה ליצור קשר בוואטסאפ' });
   if (await one('SELECT id FROM my_users WHERE email=?', [email]))
     return res.status(409).json({ error: 'האימייל כבר רשום, התחברו' });
   const count = await one('SELECT COUNT(*) AS c FROM my_users');
@@ -83,11 +99,11 @@ app.post('/api/auth/register', async (req, res) => {
   const role = ['seeker','helper','both'].includes(req.body.role) ? req.body.role : '';
   const payMode = ['paid','volunteer','both'].includes(req.body.payMode) ? req.body.payMode : '';
   const priceUnit = ['hour','task'].includes(req.body.priceUnit) ? req.body.priceUnit : '';
-  await q(`INSERT INTO my_users (id,name,email,pass_salt,pass_hash,city,skills,role,pay_mode,price_amount,price_unit,is_admin,created_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  await q(`INSERT INTO my_users (id,name,email,pass_salt,pass_hash,city,skills,role,pay_mode,price_amount,price_unit,phone,is_admin,created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [u.id, name, email, salt, hashPass(pass, salt), clean(req.body.city, 60), clean(req.body.skills, 300),
      role, payMode, payMode === 'volunteer' ? '' : clean(req.body.priceAmount, 40), priceUnit,
-     Number(count.c) === 0 ? 1 : 0, now()]);
+     phone, Number(count.c) === 0 ? 1 : 0, now()]);
   const full = await one('SELECT * FROM my_users WHERE id=?', [u.id]);
   res.json({ token: makeToken(full), user: await publicUser(full, true) });
 });
@@ -100,25 +116,32 @@ app.post('/api/auth/login', async (req, res) => {
 });
 app.get('/api/me', auth, async (req, res) => res.json(await publicUser(req.user, true)));
 app.put('/api/me', auth, async (req, res) => {
+  let phone = req.user.phone || '';
+  if (req.body.phone != null && String(req.body.phone).trim() !== '') {
+    phone = normalizePhone(req.body.phone);
+    if (!phone) return res.status(400).json({ error: 'מספר הטלפון לא תקין — מלאו מספר ישראלי, למשל 050-1234567' });
+  }
   const role = ['seeker','helper','both'].includes(req.body.role) ? req.body.role : (req.user.role || '');
   const payMode = ['paid','volunteer','both'].includes(req.body.payMode) ? req.body.payMode : (req.user.pay_mode || '');
   const priceUnit = ['hour','task'].includes(req.body.priceUnit) ? req.body.priceUnit : (req.user.price_unit || '');
-  await q('UPDATE my_users SET name=?, city=?, areas=?, skills=?, availability=?, bio=?, role=?, pay_mode=?, price_amount=?, price_unit=? WHERE id=?',
+  await q('UPDATE my_users SET name=?, city=?, areas=?, skills=?, availability=?, bio=?, role=?, pay_mode=?, price_amount=?, price_unit=?, phone=? WHERE id=?',
     [clean(req.body.name, 80) || req.user.name, clean(req.body.city, 60), clean(req.body.areas, 200),
      clean(req.body.skills, 300), clean(req.body.availability, 120), clean(req.body.bio, 600),
-     role, payMode, payMode === 'volunteer' ? '' : clean(req.body.priceAmount, 40), priceUnit, req.user.id]);
+     role, payMode, payMode === 'volunteer' ? '' : clean(req.body.priceAmount, 40), priceUnit, phone, req.user.id]);
   res.json(await publicUser(await one('SELECT * FROM my_users WHERE id=?', [req.user.id]), true));
 });
 app.get('/api/helpers', async (req, res) => {
+  const me = await maybeAuth(req);
   const rows = await q("SELECT * FROM my_users WHERE is_blocked=0 AND (role='helper' OR role='both' OR role='' OR role IS NULL) ORDER BY created_at DESC LIMIT 60");
-  res.json(await Promise.all(rows.map(u => publicUser(u))));
+  res.json(await Promise.all(rows.map(u => publicUser(u, false, !!me))));
 });
 app.get('/api/users/:id', async (req, res) => {
   const u = await one('SELECT * FROM my_users WHERE id=?', [req.params.id]);
   if (!u) return res.status(404).json({ error: 'לא נמצא' });
   const reviews = await q(`SELECT r.stars, r.review, r.created_at, u.name AS from_name
     FROM my_ratings r JOIN my_users u ON u.id=r.from_user WHERE r.to_user=? ORDER BY r.created_at DESC LIMIT 30`, [u.id]);
-  res.json({ ...(await publicUser(u)), reviews });
+  const me = await maybeAuth(req);
+  res.json({ ...(await publicUser(u, false, !!me)), reviews });
 });
 
 app.get('/api/requests', async (req, res) => {
@@ -129,7 +152,8 @@ app.get('/api/requests', async (req, res) => {
   if (req.query.payMode) { sql += ' AND pay_mode=?'; p.push(clean(req.query.payMode, 20)); }
   if (req.query.q) { sql += ' AND (title LIKE ? OR description LIKE ?)'; const t = '%' + clean(req.query.q, 80) + '%'; p.push(t, t); }
   sql += ' ORDER BY created_at DESC LIMIT 100';
-  res.json(await Promise.all((await q(sql, p)).map(requestView)));
+  const me = await maybeAuth(req);
+  res.json(await Promise.all((await q(sql, p)).map(r => requestView(r, me))));
 });
 app.post('/api/requests', auth, async (req, res) => {
   const title = clean(req.body.title, 140);
@@ -142,7 +166,7 @@ app.post('/api/requests', auth, async (req, res) => {
            VALUES (?,?,?,?,?,?,?,?,?,?,'open',?,?)`,
     [id, req.user.id, cat.id, title, clean(req.body.description, 2000), clean(req.body.city, 60),
      clean(req.body.neededDate, 40), payMode === 'volunteer' ? '' : clean(req.body.budget, 60), payMode, image, now(), now()]);
-  res.json(await requestView(await one('SELECT * FROM my_requests WHERE id=?', [id])));
+  res.json(await requestView(await one('SELECT * FROM my_requests WHERE id=?', [id]), req.user));
 });
 app.get('/api/requests/:id', async (req, res) => {
   const r = await one('SELECT * FROM my_requests WHERE id=?', [req.params.id]);
@@ -154,10 +178,10 @@ app.get('/api/requests/:id', async (req, res) => {
     const ou = await one('SELECT * FROM my_users WHERE id=?', [o.user_id]);
     const visible = me && (me.id === r.user_id || me.id === o.user_id || me.is_admin);
     offers.push({ id: o.id, status: o.status, createdAt: o.created_at,
-      user: ou ? await publicUser(ou) : null,
+      user: ou ? await publicUser(ou, false, !!visible) : null,
       ...(visible ? { message: o.message, price: o.price, availability: o.availability } : {}) });
   }
-  res.json({ ...(await requestView(r)), offers });
+  res.json({ ...(await requestView(r, me)), offers });
 });
 app.put('/api/requests/:id', auth, async (req, res) => {
   const r = await one('SELECT * FROM my_requests WHERE id=?', [req.params.id]);
@@ -166,7 +190,7 @@ app.put('/api/requests/:id', auth, async (req, res) => {
   await q('UPDATE my_requests SET title=?, description=?, city=?, needed_date=?, budget=?, pay_mode=?, updated_at=? WHERE id=?',
     [clean(req.body.title, 140) || r.title, clean(req.body.description, 2000), clean(req.body.city, 60),
      clean(req.body.neededDate, 40), payMode === 'volunteer' ? '' : clean(req.body.budget, 60), payMode, now(), r.id]);
-  res.json(await requestView(await one('SELECT * FROM my_requests WHERE id=?', [r.id])));
+  res.json(await requestView(await one('SELECT * FROM my_requests WHERE id=?', [r.id]), req.user));
 });
 app.delete('/api/requests/:id', auth, async (req, res) => {
   const r = await one('SELECT * FROM my_requests WHERE id=?', [req.params.id]);
@@ -235,9 +259,9 @@ app.get('/api/my', auth, async (req, res) => {
     const ou = await one('SELECT * FROM my_users WHERE id=?', [o.user_id]);
     return { id: o.id, requestId: o.request_id, requestTitle: o.req_title, message: o.message,
       price: o.price, availability: o.availability, status: o.status, createdAt: o.created_at,
-      user: ou ? await publicUser(ou) : null };
+      user: ou ? await publicUser(ou, false, true) : null };
   }));
-  res.json({ requests: await Promise.all(mine.map(requestView)),
+  res.json({ requests: await Promise.all(mine.map(r => requestView(r, req.user))),
     offersSent: await enrich(sent), offersReceived: await enrich(received) });
 });
 
@@ -251,7 +275,7 @@ app.get('/api/conversations', auth, async (req, res) => {
     const unread = await one('SELECT COUNT(*) AS c FROM my_messages WHERE conversation_id=? AND sender_id<>? AND read_at IS NULL', [c.id, req.user.id]);
     const last = await one('SELECT * FROM my_messages WHERE conversation_id=? ORDER BY created_at DESC', [c.id]);
     return { id: c.id, requestId: c.request_id, requestTitle: c.req_title,
-      other: ou ? await publicUser(ou) : null, unread: Number(unread.c),
+      other: ou ? await publicUser(ou, false, true) : null, unread: Number(unread.c),
       lastMessage: last ? { text: last.text, createdAt: last.created_at } : null };
   })));
 });
@@ -323,7 +347,7 @@ app.post('/api/admin/reports/:id/close', auth, adminOnly, async (req, res) => {
   res.json({ ok: true });
 });
 app.get('/api/admin/requests', auth, adminOnly, async (req, res) => {
-  res.json(await Promise.all((await q('SELECT * FROM my_requests ORDER BY created_at DESC LIMIT 200')).map(requestView)));
+  res.json(await Promise.all((await q('SELECT * FROM my_requests ORDER BY created_at DESC LIMIT 200')).map(r => requestView(r, req.user))));
 });
 
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));

@@ -105,6 +105,8 @@ const MIGRATIONS = [
   "ALTER TABLE my_users ADD COLUMN IF NOT EXISTS price_amount TEXT NOT NULL DEFAULT ''",
   "ALTER TABLE my_users ADD COLUMN IF NOT EXISTS price_unit TEXT NOT NULL DEFAULT ''",
   "ALTER TABLE my_requests ADD COLUMN IF NOT EXISTS pay_mode TEXT NOT NULL DEFAULT ''",
+  // טלפון ליצירת קשר בוואטסאפ (חובה בהרשמה חדשה, ותיקים משלימים בפרופיל)
+  "ALTER TABLE my_users ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT ''",
 ];
 async function init() {
   for (const s of SCHEMA) await q(s);
