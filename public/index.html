@@ -256,6 +256,78 @@ input,select,textarea{border-radius:20px 26px 20px 28px/24px 20px 28px 20px}
  .fluid-bg i,.blobs i,.bubbles i,.goo i,.wave svg,.flow-card,.flow-card::before,
  .flow-card .num-badge,.avatar,.logo .orb,h1 .hl,body{animation:none!important}
  .bubbles{display:none}}
+
+/* ===== פאנלים חופפים בלי רווחים + סגנון קלוד קוד לעצלנים + נוזל ===== */
+:root{--bg:#07060d;--panel:#100e1c;--panel2:#161329;--line:#2a2444;
+ --gold:#e6c476;--gold2:#c9a24b;--purple:#8b5cf6;--purple2:#6d3df0;
+ --text:#f4f0e4;--muted:#a89ec4}
+body{font-family:"Heebo","Segoe UI",system-ui,-apple-system,Arial,sans-serif;padding-bottom:0}
+header{background:linear-gradient(180deg,rgba(22,19,41,.95),rgba(16,14,28,.92));
+ border-bottom:1px solid var(--line);border-radius:0}
+.bottomnav{background:rgba(16,14,28,.96);border-top:1px solid var(--line);border-radius:0}
+#flowCanvas{z-index:3}
+main{z-index:auto}
+/* כל חלק בדף הבית = פאנל מסך־מלא שנדבק, והבא עולה ומכסה אותו. אין רווחים. */
+.stack-panel,section.block.stack-panel,section.scene.stack-panel{position:sticky;top:var(--stick,0px);z-index:var(--z,1);
+ min-height:100svh;margin:0;display:flex;align-items:center;overflow:hidden;
+ padding:96px 0 88px;border-radius:38px 38px 0 0;border-top:1px solid rgba(230,196,118,.35);
+ box-shadow:0 -28px 70px rgba(0,0,0,.65),0 -2px 0 rgba(139,92,246,.25);
+ background-color:#0d0b1a;
+ background-image:radial-gradient(rgba(139,92,246,.13) 1px,transparent 1.4px);
+ background-size:26px 26px}
+.stack-panel:first-child{border-radius:0;border-top:0;box-shadow:none;padding-top:0}
+.stack-panel .inner{width:min(1120px,92vw);margin:0 auto;position:relative;z-index:2}
+.stack-panel .wave{position:absolute;top:0;left:0;right:0;height:46px;margin:0;z-index:1;opacity:.85}
+.stack-panel .wave svg{top:0;bottom:auto;transform:rotate(180deg)}
+@keyframes waveSlideR{to{transform:rotate(180deg) translateX(50%)}}
+.stack-panel .wave svg{animation:waveSlideR 13s linear infinite}
+.stack-panel .wave svg.back{animation-duration:21s;animation-direction:reverse}
+.panel-steps1{background:linear-gradient(165deg,#171233,#0d0b1a 58%,#1d1408)}
+.panel-steps2{background:linear-gradient(165deg,#0a2430,#0d0b1a 58%,#171233)}
+.panel-steps3{background:linear-gradient(165deg,#241040,#0d0b1a 58%,#0a2430)}
+.panel-cats{background:linear-gradient(170deg,#161329,#0d0b1a 65%)}
+.panel-reqs{background:linear-gradient(170deg,#0d1b2e,#0d0b1a 65%)}
+.panel-helpers{background:linear-gradient(170deg,#1c1233,#0d0b1a 65%)}
+.panel-end{flex-direction:column;justify-content:center;padding-bottom:0}
+.panel-end footer{position:relative;z-index:2;width:100%;margin-top:56px;
+ background:rgba(7,6,13,.72);border-top:1px solid var(--line)}
+/* שלב = פאנל בפני עצמו: 2 עולה על 1, 3 עולה על 2 */
+.step-panel .flow-card{position:relative;top:auto;width:min(820px,100%);margin:0 auto;
+ background:linear-gradient(160deg,rgba(22,19,41,.92),rgba(16,14,28,.94));
+ border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 44px rgba(139,92,246,.18)}
+.step-panel .kicker{text-align:center;color:var(--gold)}
+.step-panel .step-intro{text-align:center;color:var(--muted);max-width:640px;
+ margin:0 auto 26px;font-size:1.08rem}
+/* כרטיסים/כפתורים ברוח קלוד קוד לעצלנים, עם פינות נוזליות */
+.card,.cat{background:linear-gradient(160deg,var(--panel2),var(--panel));
+ border:1px solid var(--line)}
+.card:hover,.cat:hover{border-color:var(--gold2)}
+.cat .ic{color:var(--gold)}
+.kicker{color:var(--purple);letter-spacing:.04em}
+.kicker .flow-node{background:radial-gradient(circle at 35% 30%,#fff,var(--purple) 60%,var(--purple2));
+ box-shadow:0 0 14px rgba(139,92,246,.9),0 0 34px rgba(230,196,118,.5)}
+.btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503;
+ border-radius:16px;box-shadow:0 6px 22px rgba(230,196,118,.28)}
+.btn:hover{border-radius:22px 14px 24px 16px/16px 24px 14px 22px}
+.btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text);box-shadow:none}
+.btn.ghost:hover{border-color:var(--gold2)}
+nav.main button:hover,nav.main button.on{background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff}
+.tabs button.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503}
+.chip{background:rgba(139,92,246,.16);color:#c4a8ff;border-color:rgba(139,92,246,.4)}
+input,select,textarea{background:var(--panel);border:1px solid var(--line)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.sheet{background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line)}
+h1 .hl{background:linear-gradient(90deg,var(--gold),#fff0c9,var(--purple),var(--gold2),var(--gold));
+ background-size:260% 100%;-webkit-background-clip:text;background-clip:text}
+@media(max-width:820px){
+ .stack-panel,section.block.stack-panel,section.scene.stack-panel{padding:84px 0 104px;border-radius:30px 30px 0 0}
+ .stack-panel:first-child,section.scene.stack-panel:first-child{padding-top:0;border-radius:0}
+ .grid.cats{grid-template-columns:repeat(3,1fr);gap:10px}
+ .cat{padding:14px 6px}.cat .ic{font-size:1.7rem;margin-bottom:4px}
+ .cat b{font-size:.86rem;line-height:1.25;display:block}}
+@media(prefers-reduced-motion:reduce){
+ .stack-panel{position:relative;top:auto}
+ .stack-panel .wave svg{animation:none!important}}
 </style>
 </head>
 <body>
@@ -397,6 +469,15 @@ function flowStart(){flowCv.style.display=view==='home'?'block':'none';
 addEventListener('resize',flowResize,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)flowStart()});
 
+
+/* פאנלים חופפים: פאנל ארוך ממסך נדבק רק אחרי שכל התוכן שלו נראה */
+function layoutPanels(){
+ const panels=$$('.stack-panel');if(!panels.length)return;
+ if(reducedMotion.matches){panels.forEach(p=>p.style.removeProperty('--stick'));return}
+ panels.forEach(p=>{const h=p.offsetHeight;
+  p.style.setProperty('--stick',Math.min(0,innerHeight-h)+'px')});
+}
+addEventListener('resize',()=>layoutPanels(),{passive:true});
 function go(v){view=v;window.scrollTo({top:0});renderNav();flowStart();
  ({home:viewHome,requests:viewRequests,helpers:viewHelpers,my:viewMy,messages:viewMessages,admin:viewAdmin}[v]||viewHome)()}
 function observeReveals(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
@@ -421,7 +502,7 @@ function bubbles(n){let h='<div class="bubbles" aria-hidden="true">';
  return h+'</div>'}
 async function viewHome(){
  $('#app').innerHTML=`
- <section class="scene"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/hero-network.jpg)"></div><div class="veil"></div>
+ <section class="scene stack-panel" style="--z:1"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/hero-network.jpg)"></div><div class="veil"></div>
   <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="goo" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(16)}
   <div class="inner hero-flow"><div class="flow-source reveal" aria-hidden="true"></div>
@@ -432,65 +513,66 @@ async function viewHome(){
   <button class="btn ghost" onclick="wantHelp()">🤝 אני רוצה לעזור</button></div>
   <div class="scrollhint">גללו למטה ↓ הנוזל מתחיל לזרום</div></div></section>
 
- ${waveDiv()}
- <section class="block" style="padding:110px 0 40px"><div class="bgimg" data-parallax="0.12" style="background-image:url(img/robot-help.jpg)"></div><div class="veil"></div>
-  <div class="inner"><div class="kicker reveal"><span class="flow-node"></span>איך זה עובד — שלושה שלבים בזרם אחד</div>
-  <h2 class="reveal">מישהו צריך עזרה.<br>מישהו אחר בדיוק יכול.</h2>
-  <p class="sub reveal">תיקון בבית, מחשב תקוע, הרכבת ארון, לימוד, שליחות — מפרסמים בקשה, והמערכת מחברת בין האנשים הנכונים. גללו, והמספרים ירדו אחד על השני.</p>
-  <div class="flow-steps" id="flowSteps">
-   <div class="flow-step"><article class="flow-card s1"><div class="bignum" aria-hidden="true">1</div>
+ <section class="stack-panel step-panel panel-steps1" style="--z:2">
+  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(10)}
+  <div class="inner"><div class="kicker reveal"><span class="flow-node"></span>איך זה עובד — שלב 1 מתוך 3</div>
+  <p class="step-intro reveal">מישהו צריך עזרה. מישהו אחר בדיוק יכול. גללו — והמספרים יעלו אחד על השני.</p>
+  <article class="flow-card s1"><div class="bignum" aria-hidden="true">1</div>
     <div class="num-badge">1</div><h3>מפרסמים בקשת עזרה</h3>
     <p>בוחרים קטגוריה, כותבים מה צריך, ובוחרים: בכסף או בהתנדבות — וכמה סכום. הבקשה נכנסת לזרם, וכולם יכולים לראות אותה.</p>
-    <span class="flow-tag">🙋 אני צריך עזרה</span></article></div>
-   <div class="flow-step"><article class="flow-card s2"><div class="bignum" aria-hidden="true">2</div>
+    <span class="flow-tag">🙋 אני צריך עזרה</span></article></div></section>
+
+ <section class="stack-panel step-panel panel-steps2" style="--z:3">
+  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(10)}
+  <div class="inner"><div class="kicker reveal"><span class="flow-node"></span>איך זה עובד — שלב 2 מתוך 3</div>
+  <article class="flow-card s2"><div class="bignum" aria-hidden="true">2</div>
     <div class="num-badge">2</div><h3>מקבלים הצעות מאנשים</h3>
     <p>עוזרים מהאזור מציעים מחיר וזמינות, בכסף או בהתנדבות. משווים את ההצעות, רואים דירוגים — ובוחרים את האדם הנכון.</p>
-    <span class="flow-tag">🤝 הצעות מעוזרים אמיתיים</span></article></div>
-   <div class="flow-step"><article class="flow-card s3"><div class="bignum" aria-hidden="true">3</div>
+    <span class="flow-tag">🤝 הצעות מעוזרים אמיתיים</span></article></div></section>
+
+ <section class="stack-panel step-panel panel-steps3" style="--z:4">
+  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(10)}
+  <div class="inner"><div class="kicker reveal"><span class="flow-node"></span>איך זה עובד — שלב 3 מתוך 3</div>
+  <article class="flow-card s3"><div class="bignum" aria-hidden="true">3</div>
     <div class="num-badge">3</div><h3>מתחברים ומשלימים</h3>
     <p>מדברים בצ'אט פנימי או בוואטסאפ, המשימה מתבצעת, ומדרגים זה את זה. הזרם ממשיך — לעזרה הבאה.</p>
-    <span class="flow-tag">💛 משימה הושלמה</span></article></div>
-  </div></div></section>
+    <span class="flow-tag">💛 משימה הושלמה</span></article></div></section>
 
- ${waveDiv(1)}
- <section class="block"><div class="bgimg" data-parallax="0.15" style="background-image:url(img/chip-city.jpg)"></div><div class="veil"></div>
+ <section class="block stack-panel panel-cats" style="--z:5">${waveDiv(1)}<div class="bgimg" data-parallax="0.15" style="background-image:url(img/chip-city.jpg)"></div><div class="veil"></div>
   <div class="inner"><div class="kicker reveal"><span class="flow-node"></span>🤖 כל הדברים שאפשר לעזור בהם</div>
   <h2 class="reveal">במה אפשר לעזור?</h2>
   <p class="sub reveal">מהברגה קטנה ועד בינה מלאכותית ואתרים — בחרו קטגוריה וראו בקשות פתוחות.</p>
   <div class="grid cats" id="homeCats"><div class="empty">טוען קטגוריות…</div></div></div></section>
 
- ${waveDiv()}
- <section class="block"><div class="inner">
+ <section class="block stack-panel panel-reqs" style="--z:6">${waveDiv()}<div class="inner">
   <div class="kicker reveal"><span class="flow-node"></span>📋 עכשיו באתר</div><h2 class="reveal">בקשות אחרונות</h2>
   <div id="homeReqs"><div class="empty">טוען בקשות…</div></div>
   <div style="text-align:center;margin-top:28px"><button class="btn ghost" onclick="go('requests')">כל הבקשות ←</button></div>
  </div></section>
 
- ${waveDiv(1)}
- <section class="block"><div class="inner">
+ <section class="block stack-panel panel-helpers" style="--z:7">${waveDiv(1)}<div class="inner">
   <div class="kicker reveal"><span class="flow-node"></span>🤝 האנשים</div><h2 class="reveal">אנשים שעוזרים</h2>
   <div id="homeHelpers"><div class="empty">טוען עוזרים…</div></div>
  </div></section>
 
- ${waveDiv()}
- <section class="scene"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/handshake-globe.jpg)"></div><div class="veil"></div>
+ <section class="scene stack-panel panel-end" style="--z:8"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/handshake-globe.jpg)"></div><div class="veil"></div>
   <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(12)}
   <div class="inner" style="text-align:center"><div class="story-num reveal">💛</div>
   <h2 class="reveal" style="font-size:clamp(2.2rem,6.5vw,4.4rem)">לפעמים כל מה שצריך<br>הוא אדם אחד שיעזור.</h2>
   <p class="lead reveal" style="margin-inline:auto">הצטרפו למעגל — פרסמו בקשה, או היו האדם הזה בשביל מישהו אחר.</p>
   <div class="cta-row reveal" style="justify-content:center"><button class="btn" onclick="needHelp()">פרסום בקשת עזרה</button>
-  <button class="btn ghost" onclick="wantHelp()">הצטרפות למעגל העוזרים</button></div></div></section>
- <footer>מי יכול לעזור לי · צריכים עזרה? תמיד יש מישהו שיכול לעזור. 💛</footer>`;
- observeReveals();
+  <button class="btn ghost" onclick="wantHelp()">הצטרפות למעגל העוזרים</button></div></div>
+ <footer>מי יכול לעזור לי · צריכים עזרה? תמיד יש מישהו שיכול לעזור. 💛</footer></section>`;
+ observeReveals();layoutPanels();setTimeout(layoutPanels,350);
  try{cats=await api('/api/categories')}catch{cats=[]}
  const hc=$('#homeCats');if(hc)hc.innerHTML=cats.map(c=>`<button class="cat reveal" onclick="goRequests('${c.id}')"><span class="ic">${esc(c.icon)}</span><b>${esc(c.name)}</b></button>`).join('')||'<div class="empty">אין קטגוריות עדיין</div>';
- observeReveals();
+ observeReveals();layoutPanels();
  try{const rs=await api('/api/requests?status=open');
   const el=$('#homeReqs');if(el)el.innerHTML=rs.length?`<div class="grid cards">${rs.slice(0,6).map(reqCard).join('')}</div>`
-   :`<div class="empty"><div class="big">🌱</div>עוד אין בקשות פתוחות — היו הראשונים לפרסם!<br><br><button class="btn" onclick="needHelp()">פרסום בקשת עזרה</button></div>`}catch{}
+   :`<div class="empty"><div class="big">🌱</div>עוד אין בקשות פתוחות — היו הראשונים לפרסם!<br><br><button class="btn" onclick="needHelp()">פרסום בקשת עזרה</button></div>`}catch{}layoutPanels();
  try{const hs=await api('/api/helpers');
   const el=$('#homeHelpers');if(el)el.innerHTML=hs.length?`<div class="grid cards">${hs.slice(0,6).map(helperCard).join('')}</div>`
-   :`<div class="empty"><div class="big">🤝</div>מעגל העוזרים מתחיל עכשיו — הצטרפו ראשונים!<br><br><button class="btn" onclick="wantHelp()">אני רוצה לעזור</button></div>`}catch{}
+   :`<div class="empty"><div class="big">🤝</div>מעגל העוזרים מתחיל עכשיו — הצטרפו ראשונים!<br><br><button class="btn" onclick="wantHelp()">אני רוצה לעזור</button></div>`}catch{}layoutPanels();
 }
 function needHelp(){if(me)startPublish();else{pendingRole='seeker';openAuth('register')}}
 function wantHelp(){if(me)go('requests');else{pendingRole='helper';openAuth('register')}}
