@@ -62,7 +62,7 @@ async function userStats(userId) {
 async function publicUser(u, withEmail, withPhone) {
   const s = await userStats(u.id);
   return { id: u.id, name: u.name, city: u.city, areas: u.areas, skills: u.skills,
-    availability: u.availability, bio: u.bio, isAdmin: !!u.is_admin,
+    availability: u.availability, bio: u.bio, isAdmin: !!u.is_admin, hasPhone: !!u.phone,
     role: u.role || '', payMode: u.pay_mode || '', priceAmount: u.price_amount || '', priceUnit: u.price_unit || '',
     ...(withEmail ? { email: u.email, phone: u.phone || '' } : {}),
     ...(!withEmail && withPhone && u.phone ? { phone: u.phone } : {}), ...s };
@@ -83,6 +83,12 @@ app.get('/api/health', async (req, res) => {
   catch (e) { res.status(500).json({ ok: false, db: false }); }
 });
 app.get('/api/categories', async (req, res) => res.json(await q('SELECT * FROM my_categories ORDER BY sort')));
+/* הודעת המנהל (״כמה מילים מהמנהל״) — נקראת לכולם, נערכת רק בידי מנהל */
+app.get('/api/site', async (req, res) => {
+  const row = await one("SELECT value FROM my_settings WHERE key='admin_message'");
+  const admin = await one('SELECT name FROM my_users WHERE is_admin=1 ORDER BY created_at LIMIT 1');
+  res.json({ adminMessage: row ? row.value : '', adminName: admin ? admin.name : '' });
+});
 
 app.post('/api/auth/register', async (req, res) => {
   const name = clean(req.body.name, 80), email = clean(req.body.email, 120).toLowerCase(), pass = String(req.body.password || '');
@@ -320,6 +326,13 @@ function adminOnly(req, res, next) {
   if (!req.user.is_admin) return res.status(403).json({ error: 'למנהלים בלבד' });
   next();
 }
+app.put('/api/admin/message', auth, adminOnly, async (req, res) => {
+  const text = clean(req.body.text, 2000);
+  const exists = await one("SELECT key FROM my_settings WHERE key='admin_message'");
+  if (exists) await q("UPDATE my_settings SET value=?, updated_at=? WHERE key='admin_message'", [text, now()]);
+  else await q("INSERT INTO my_settings (key,value,updated_at) VALUES ('admin_message',?,?)", [text, now()]);
+  res.json({ ok: true, adminMessage: text, adminName: req.user.name });
+});
 app.get('/api/admin/overview', auth, adminOnly, async (req, res) => {
   const count = async (t) => Number((await one(`SELECT COUNT(*) AS c FROM ${t}`)).c);
   res.json({ users: await count('my_users'), requests: await count('my_requests'),

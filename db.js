@@ -64,6 +64,8 @@ const SCHEMA = [
      reason TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS my_blocks (
      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, blocked_id TEXT NOT NULL, created_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS my_settings (
+     key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT '')`,
 ];
 const CATEGORIES = [
   ['cat-home', 'תיקונים בבית', '🔧'],
