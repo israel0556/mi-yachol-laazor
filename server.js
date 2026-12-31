@@ -138,7 +138,7 @@ app.put('/api/me', auth, async (req, res) => {
 });
 app.get('/api/helpers', async (req, res) => {
   const me = await maybeAuth(req);
-  const rows = await q("SELECT * FROM my_users WHERE is_blocked=0 AND (role='helper' OR role='both' OR role='' OR role IS NULL) ORDER BY created_at DESC LIMIT 60");
+  const rows = await q("SELECT * FROM my_users WHERE is_blocked=0 AND COALESCE(is_admin,0)=0 AND (role='helper' OR role='both' OR role='' OR role IS NULL) ORDER BY created_at DESC LIMIT 60");
   res.json(await Promise.all(rows.map(u => publicUser(u, false, !!me))));
 });
 app.get('/api/users/:id', async (req, res) => {
