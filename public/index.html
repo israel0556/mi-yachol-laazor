@@ -148,6 +148,114 @@ footer{padding:60px 0 40px;text-align:center;color:var(--muted);border-top:1px s
  .flow-source,.flow-source::before,.flow-source::after{animation:none}
  .flow-card{position:relative;top:auto!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+/* ===== FLUID DESIGN — עיצוב נוזלי: blobs, גלים, טיפות, גרדיאנט זורם ===== */
+body{background:linear-gradient(160deg,#070b18,#0a1230 40%,#06202a 75%,#0d0a24);background-size:220% 220%;animation:meshMove 26s ease-in-out infinite alternate}
+@keyframes meshMove{to{background-position:90% 80%}}
+.fluid-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.fluid-bg i{position:absolute;display:block;filter:blur(46px);opacity:.55;will-change:transform,border-radius;
+ animation:blobMorph 16s ease-in-out infinite alternate,blobDrift 30s ease-in-out infinite alternate}
+.fluid-bg i:nth-child(1){width:56vmax;height:56vmax;top:-24vmax;inset-inline-start:-16vmax;
+ background:radial-gradient(circle at 35% 35%,rgba(255,199,102,.75),rgba(255,120,60,.28) 55%,transparent 72%)}
+.fluid-bg i:nth-child(2){width:48vmax;height:48vmax;top:34%;inset-inline-end:-20vmax;animation-delay:-6s,-12s;
+ background:radial-gradient(circle at 40% 40%,rgba(62,230,196,.65),rgba(20,140,200,.25) 55%,transparent 72%)}
+.fluid-bg i:nth-child(3){width:42vmax;height:42vmax;bottom:-22vmax;inset-inline-start:22%;animation-delay:-11s,-4s;
+ background:radial-gradient(circle at 40% 35%,rgba(150,110,255,.6),rgba(255,110,180,.22) 55%,transparent 72%)}
+@keyframes blobMorph{0%{border-radius:58% 42% 55% 45%/48% 60% 40% 52%}
+ 33%{border-radius:42% 58% 38% 62%/62% 40% 60% 38%}
+ 66%{border-radius:64% 36% 60% 40%/40% 56% 44% 60%}
+ 100%{border-radius:46% 54% 44% 56%/58% 44% 56% 42%}}
+@keyframes blobDrift{to{transform:translate(6vmax,5vmax) rotate(24deg) scale(1.14)}}
+main,footer{position:relative;z-index:2}
+header{border-bottom:0;border-radius:0 0 50% 50%/0 0 22px 22px}
+.bottomnav{border-top:0;border-radius:50% 50% 0 0/20px 20px 0 0}
+/* blobs בפתיחה + טיפות goo שמתמזגות */
+.blobs{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.blobs i{position:absolute;display:block;mix-blend-mode:screen;will-change:transform,border-radius;
+ animation:blobMorph 13s ease-in-out infinite alternate,blobFloat 11s ease-in-out infinite alternate}
+.blobs i:nth-child(1){width:44vmin;height:44vmin;top:6%;inset-inline-start:4%;opacity:.75;
+ background:radial-gradient(circle at 35% 32%,rgba(255,240,200,.95),rgba(255,170,70,.55) 52%,rgba(255,110,50,.12) 74%)}
+.blobs i:nth-child(2){width:36vmin;height:36vmin;top:38%;inset-inline-end:2%;opacity:.7;animation-delay:-5s,-3s;
+ background:radial-gradient(circle at 38% 34%,rgba(200,255,240,.9),rgba(62,230,196,.5) 52%,rgba(20,140,200,.12) 74%)}
+.blobs i:nth-child(3){width:28vmin;height:28vmin;bottom:4%;inset-inline-start:16%;opacity:.6;animation-delay:-9s,-7s;
+ background:radial-gradient(circle at 38% 34%,rgba(235,220,255,.9),rgba(150,110,255,.5) 52%,rgba(255,110,180,.12) 74%)}
+@keyframes blobFloat{to{transform:translateY(-34px) translateX(18px) rotate(14deg) scale(1.08)}}
+.goo{position:absolute;top:12%;inset-inline-end:12%;width:150px;height:150px;filter:url(#goo);opacity:.85}
+.goo i{position:absolute;border-radius:50%;background:linear-gradient(140deg,#ffd98a,#3ee6c4)}
+.goo i:nth-child(1){width:64px;height:64px;top:42px;left:42px;animation:gooA 7s ease-in-out infinite alternate}
+.goo i:nth-child(2){width:38px;height:38px;top:8px;left:20px;animation:gooB 7s ease-in-out infinite alternate}
+.goo i:nth-child(3){width:30px;height:30px;bottom:6px;right:14px;animation:gooC 7s ease-in-out infinite alternate}
+@keyframes gooA{to{transform:scale(1.22)}}
+@keyframes gooB{to{transform:translate(34px,44px)}}
+@keyframes gooC{to{transform:translate(-40px,-38px)}}
+.bubbles{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.bubbles i{position:absolute;bottom:-46px;border-radius:50%;border:1.5px solid rgba(200,255,240,.55);
+ background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75),rgba(160,240,255,.12) 55%,transparent);
+ animation:bubbleUp linear infinite;will-change:transform,opacity}
+@keyframes bubbleUp{0%{transform:translateY(0) translateX(0);opacity:0}
+ 12%{opacity:.9}50%{transform:translateY(-56vh) translateX(16px)}
+ 100%{transform:translateY(-112vh) translateX(-12px);opacity:0}}
+h1 .hl{background:linear-gradient(90deg,var(--gold),#fff0c9,var(--teal),var(--gold2),var(--gold));
+ background-size:260% 100%;-webkit-background-clip:text;background-clip:text;animation:hlFlow 7s linear infinite}
+@keyframes hlFlow{to{background-position:260% 0}}
+/* כפתורי טיפה נוזליים */
+.btn{position:relative;overflow:hidden;isolation:isolate;
+ border-radius:58% 42% 55% 45%/70% 78% 22% 30%;border-radius:999px 999px 999px 999px;
+ transition:transform .25s,border-radius .55s ease}
+.btn::after{content:"";position:absolute;inset:auto -20% -130% -20%;height:120%;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 0%,rgba(62,230,196,.85),rgba(62,230,196,0) 68%);
+ border-radius:50% 50% 0 0/100% 100% 0 0;transition:transform .55s cubic-bezier(.2,.8,.25,1)}
+.btn:hover{border-radius:46% 54% 48% 52%/64% 60% 40% 36%}
+.btn:hover::after{transform:translateY(-72%)}
+.btn.ghost::after{background:radial-gradient(ellipse at 50% 0%,rgba(255,199,102,.55),rgba(255,199,102,0) 68%)}
+.btn.wa::after{background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.6),rgba(255,255,255,0) 68%)}
+/* גלי נוזל בין סקשנים */
+.wave{position:relative;z-index:2;height:74px;margin:-38px 0;overflow:hidden;pointer-events:none}
+.wave svg{position:absolute;bottom:0;left:0;width:200%;height:100%;will-change:transform;animation:waveSlide 13s linear infinite}
+.wave svg.back{opacity:.45;animation-duration:21s;animation-direction:reverse}
+@keyframes waveSlide{to{transform:translateX(-50%)}}
+.wave.flip svg{animation-direction:reverse}.wave.flip svg.back{animation-direction:normal}
+/* כרטיסים אורגניים */
+.card,.cat,.opt,.step,.empty,.notice{border-radius:34px 52px 36px 56px/48px 34px 56px 38px;
+ transition:transform .3s,border-color .3s,border-radius .65s ease}
+.card:nth-child(even),.cat:nth-child(even){border-radius:52px 34px 56px 36px/36px 54px 38px 52px}
+.card:hover,.cat:hover,.opt:hover{border-radius:56px 38px 60px 40px/40px 60px 42px 58px}
+.card,.cat{backdrop-filter:blur(12px) saturate(1.25);
+ background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(62,230,196,.05) 55%,rgba(255,199,102,.07))}
+.avatar,.logo .orb{border-radius:58% 42% 55% 45%/52% 58% 42% 48%;animation:blobMorph 9s ease-in-out infinite alternate}
+input,select,textarea{border-radius:20px 26px 20px 28px/24px 20px 28px 20px}
+.sheet{border-radius:44px 44px 0 0/34px 34px 0 0}
+@media(min-width:700px){.sheet{border-radius:40px 54px 42px 58px/52px 40px 56px 42px}}
+/* מספרים 1-2-3 בתוך טיפות ענקיות */
+.flow-card{border-radius:64px 96px 70px 104px/88px 66px 100px 72px;
+ animation:cardMorph 14s ease-in-out infinite alternate}
+.flow-card.s2{animation-delay:-5s}.flow-card.s3{animation-delay:-10s}
+@keyframes cardMorph{0%{border-radius:64px 96px 70px 104px/88px 66px 100px 72px}
+ 50%{border-radius:96px 66px 104px 70px/68px 96px 72px 98px}
+ 100%{border-radius:72px 104px 64px 92px/98px 74px 88px 66px}}
+.flow-card::before{content:"";position:absolute;top:-9%;inset-inline-end:-6%;
+ width:min(430px,72vw);height:min(430px,72vw);pointer-events:none;opacity:.8;
+ background:radial-gradient(circle at 36% 30%,rgba(255,240,200,.85),rgba(255,170,70,.45) 52%,rgba(255,110,50,.06) 74%);
+ animation:blobMorph 11s ease-in-out infinite alternate}
+.flow-card.s2::before{background:radial-gradient(circle at 36% 30%,rgba(205,255,242,.85),rgba(62,230,196,.45) 52%,rgba(20,140,200,.06) 74%);animation-delay:-4s}
+.flow-card.s3::before{background:radial-gradient(circle at 36% 30%,rgba(240,226,255,.85),rgba(170,120,255,.45) 52%,rgba(255,110,180,.06) 74%);animation-delay:-8s}
+.flow-card .bignum{opacity:.55}
+.flow-card .num-badge{width:88px;height:88px;font-size:2.3rem;
+ border-radius:62% 38% 55% 45%/48% 62% 38% 52%;
+ animation:blobMorph 8s ease-in-out infinite alternate,dropBob 4.5s ease-in-out infinite}
+.flow-card.s2 .num-badge{background:radial-gradient(circle at 35% 30%,#e6fff6,var(--teal) 55%,#159a80);color:#04352a;animation-delay:-3s,-1.5s}
+.flow-card.s3 .num-badge{background:radial-gradient(circle at 35% 30%,#f3eaff,#b18cff 55%,#7a4dd6);color:#22084d;animation-delay:-6s,-3s}
+@keyframes dropBob{50%{translate:0 -9px}}
+.flow-source{border-radius:60% 40% 56% 44%/50% 60% 40% 50%;
+ animation:sourcePulse 3.2s ease-in-out infinite,blobMorph 9s ease-in-out infinite alternate}
+.flow-node{border-radius:60% 40% 56% 44%/50% 60% 40% 50%}
+.chip{border-radius:60% 40% 55% 45%/70% 65% 35% 30%;border-radius:999px}
+@media(max-width:820px){.wave{height:52px;margin:-27px 0}.goo{display:none}
+ .flow-card .num-badge{width:72px;height:72px;font-size:1.9rem}}
+@media(prefers-reduced-motion:reduce){
+ .fluid-bg i,.blobs i,.bubbles i,.goo i,.wave svg,.flow-card,.flow-card::before,
+ .flow-card .num-badge,.avatar,.logo .orb,h1 .hl,body{animation:none!important}
+ .bubbles{display:none}}
 </style>
 </head>
 <body>
@@ -156,6 +264,11 @@ footer{padding:60px 0 40px;text-align:center;color:var(--muted);border-top:1px s
 <nav class="main" id="topnav"></nav><div class="hactions" id="hactions"></div>
 </div></header>
 <nav class="bottomnav" id="bottomnav"></nav>
+<div class="fluid-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>
+<feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter>
+</defs></svg>
 <canvas id="flowCanvas" aria-hidden="true"></canvas>
 <main id="app"></main>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -232,21 +345,21 @@ function drawFlow(t,still){
  flowCtx.lineCap='round';flowCtx.lineJoin='round';
  /* הנהר המלא — עמום, מחכה לזרום */
  flowPath(-60,flowH+60,sy);
- flowCtx.strokeStyle='rgba(62,230,196,.10)';flowCtx.lineWidth=30;flowCtx.stroke();
- flowCtx.strokeStyle='rgba(255,199,102,.10)';flowCtx.lineWidth=15;flowCtx.stroke();
+ flowCtx.strokeStyle='rgba(62,230,196,.07)';flowCtx.lineWidth=76;flowCtx.stroke();
+ flowCtx.strokeStyle='rgba(255,199,102,.08)';flowCtx.lineWidth=42;flowCtx.stroke();
  /* החלק שכבר זרם — עד אמצע המסך, זוהר */
  const grad=flowCtx.createLinearGradient(0,-60,0,head);
  grad.addColorStop(0,'rgba(255,214,130,.85)');
  grad.addColorStop(.65,'rgba(255,170,80,.8)');
  grad.addColorStop(1,'rgba(62,230,196,.9)');
  flowPath(-60,head,sy);
- flowCtx.strokeStyle='rgba(62,230,196,.20)';flowCtx.lineWidth=34;flowCtx.stroke();
- flowCtx.strokeStyle=grad;flowCtx.lineWidth=13;flowCtx.stroke();
- flowCtx.strokeStyle='rgba(255,248,225,.92)';flowCtx.lineWidth=3.4;flowCtx.stroke();
+ flowCtx.strokeStyle='rgba(62,230,196,.16)';flowCtx.lineWidth=92;flowCtx.stroke();
+ flowCtx.strokeStyle=grad;flowCtx.lineWidth=34;flowCtx.stroke();
+ flowCtx.strokeStyle='rgba(255,248,225,.75)';flowCtx.lineWidth=8;flowCtx.stroke();
  /* פסים נעים לאורך הזרם — כיוון הירידה */
  if(!still){flowPath(-60,head,sy);
   flowCtx.setLineDash([2,26]);flowCtx.lineDashOffset=-(t*0.09)%28;
-  flowCtx.strokeStyle='rgba(255,255,255,.85)';flowCtx.lineWidth=5;flowCtx.stroke();
+  flowCtx.strokeStyle='rgba(255,255,255,.55)';flowCtx.lineWidth=11;flowCtx.stroke();
   flowCtx.setLineDash([])}
  /* ראש הזרם — כדור אור שמוביל את הירידה */
  const hx=flowX(sy+head);
@@ -260,8 +373,8 @@ function drawFlow(t,still){
   const seed=(i*2654435761)%1000/1000,seed2=(i*40503)%1000/1000;
   let dy=(seed*docH+(still?0:t*(0.035+seed2*0.05)))%docH;
   const y=dy-sy;if(y<-30||y>flowH+30)continue;
-  const off=(seed2-.5)*44,x=flowX(dy)+off;
-  const r=1.2+seed*2.6,near=y<head;
+  const off=(seed2-.5)*96,x=flowX(dy)+off;
+  const r=2+seed*5.5,near=y<head;
   flowCtx.fillStyle=near?(i%3?'rgba(255,222,150,.9)':'rgba(140,255,228,.9)'):'rgba(160,200,220,.35)';
   flowCtx.beginPath();flowCtx.arc(x,y,r,0,7);flowCtx.fill();
   if(near&&i%4===0){flowCtx.fillStyle='rgba(255,205,110,.16)';
@@ -296,17 +409,30 @@ addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFr
  const h=document.documentElement,p=h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight);
  document.body.style.background=`hsl(${228-p*36} 62% ${5+p*4}%)`;
 })},{passive:true});
+
+/* מפריד גלי נוזל בין סקשנים */
+function waveDiv(flip){const path='M0,64 C180,110 360,14 540,58 C720,102 900,18 1080,58 C1260,98 1440,20 1620,58 C1800,96 1980,22 2160,58 C2340,94 2520,24 2700,58 L2700,120 L0,120 Z';
+ return `<div class="wave ${flip?'flip':''}" aria-hidden="true">
+ <svg class="back" viewBox="0 0 2700 120" preserveAspectRatio="none"><path d="${path}" fill="rgba(62,230,196,.20)"/></svg>
+ <svg viewBox="0 0 2700 120" preserveAspectRatio="none"><path d="${path}" fill="rgba(255,190,90,.16)"/></svg></div>`}
+function bubbles(n){let h='<div class="bubbles" aria-hidden="true">';
+ for(let i=0;i<n;i++){const sz=8+(i*37)%30,left=(i*53)%96,dur=11+(i*29)%14,del=-(i*17)%16;
+  h+=`<i style="width:${sz}px;height:${sz}px;left:${left}%;animation-duration:${dur}s;animation-delay:${del}s"></i>`}
+ return h+'</div>'}
 async function viewHome(){
  $('#app').innerHTML=`
  <section class="scene"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/hero-network.jpg)"></div><div class="veil"></div>
+  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="goo" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(16)}
   <div class="inner hero-flow"><div class="flow-source reveal" aria-hidden="true"></div>
   <div class="kicker reveal">✨ עידן הבינה המלאכותית — אבל העזרה אנושית</div>
   <h1 class="reveal">צריכים עזרה?<br><span class="hl">יש מי שיכול לעזור.</span></h1>
   <p class="lead reveal">מוצאים אנשים שיכולים לעזור לכם במשימות הקטנות והגדולות של החיים — בכסף או בהתנדבות, קרוב לבית.</p>
   <div class="cta-row reveal"><button class="btn" onclick="needHelp()">🙋 אני צריך עזרה</button>
   <button class="btn ghost" onclick="wantHelp()">🤝 אני רוצה לעזור</button></div>
-  <div class="scrollhint">גללו למטה ↓ הזרם מתחיל לרדת</div></div></section>
+  <div class="scrollhint">גללו למטה ↓ הנוזל מתחיל לזרום</div></div></section>
 
+ ${waveDiv()}
  <section class="block" style="padding:110px 0 40px"><div class="bgimg" data-parallax="0.12" style="background-image:url(img/robot-help.jpg)"></div><div class="veil"></div>
   <div class="inner"><div class="kicker reveal"><span class="flow-node"></span>איך זה עובד — שלושה שלבים בזרם אחד</div>
   <h2 class="reveal">מישהו צריך עזרה.<br>מישהו אחר בדיוק יכול.</h2>
@@ -326,24 +452,29 @@ async function viewHome(){
     <span class="flow-tag">💛 משימה הושלמה</span></article></div>
   </div></div></section>
 
+ ${waveDiv(1)}
  <section class="block"><div class="bgimg" data-parallax="0.15" style="background-image:url(img/chip-city.jpg)"></div><div class="veil"></div>
   <div class="inner"><div class="kicker reveal"><span class="flow-node"></span>🤖 כל הדברים שאפשר לעזור בהם</div>
   <h2 class="reveal">במה אפשר לעזור?</h2>
   <p class="sub reveal">מהברגה קטנה ועד בינה מלאכותית ואתרים — בחרו קטגוריה וראו בקשות פתוחות.</p>
   <div class="grid cats" id="homeCats"><div class="empty">טוען קטגוריות…</div></div></div></section>
 
+ ${waveDiv()}
  <section class="block"><div class="inner">
   <div class="kicker reveal"><span class="flow-node"></span>📋 עכשיו באתר</div><h2 class="reveal">בקשות אחרונות</h2>
   <div id="homeReqs"><div class="empty">טוען בקשות…</div></div>
   <div style="text-align:center;margin-top:28px"><button class="btn ghost" onclick="go('requests')">כל הבקשות ←</button></div>
  </div></section>
 
+ ${waveDiv(1)}
  <section class="block"><div class="inner">
   <div class="kicker reveal"><span class="flow-node"></span>🤝 האנשים</div><h2 class="reveal">אנשים שעוזרים</h2>
   <div id="homeHelpers"><div class="empty">טוען עוזרים…</div></div>
  </div></section>
 
+ ${waveDiv()}
  <section class="scene"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/handshake-globe.jpg)"></div><div class="veil"></div>
+  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>${bubbles(12)}
   <div class="inner" style="text-align:center"><div class="story-num reveal">💛</div>
   <h2 class="reveal" style="font-size:clamp(2.2rem,6.5vw,4.4rem)">לפעמים כל מה שצריך<br>הוא אדם אחד שיעזור.</h2>
   <p class="lead reveal" style="margin-inline:auto">הצטרפו למעגל — פרסמו בקשה, או היו האדם הזה בשביל מישהו אחר.</p>
