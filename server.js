@@ -51,6 +51,7 @@ async function publicUser(u, withEmail) {
   const s = await userStats(u.id);
   return { id: u.id, name: u.name, city: u.city, areas: u.areas, skills: u.skills,
     availability: u.availability, bio: u.bio, isAdmin: !!u.is_admin,
+    role: u.role || '', payMode: u.pay_mode || '', priceAmount: u.price_amount || '', priceUnit: u.price_unit || '',
     ...(withEmail ? { email: u.email } : {}), ...s };
 }
 async function requestView(r) {
@@ -58,7 +59,7 @@ async function requestView(r) {
   const cat = await one('SELECT * FROM my_categories WHERE id=?', [r.category_id]);
   const offers = await one('SELECT COUNT(*) AS c FROM my_offers WHERE request_id=?', [r.id]);
   return { id: r.id, title: r.title, description: r.description, city: r.city,
-    neededDate: r.needed_date, budget: r.budget, image: r.image, status: r.status,
+    neededDate: r.needed_date, budget: r.budget, payMode: r.pay_mode || '', image: r.image, status: r.status,
     category: cat ? { id: cat.id, name: cat.name, icon: cat.icon } : null,
     owner: owner ? await publicUser(owner) : null, offersCount: Number(offers.c),
     chosenOfferId: r.chosen_offer_id, createdAt: r.created_at };
@@ -79,9 +80,13 @@ app.post('/api/auth/register', async (req, res) => {
   const count = await one('SELECT COUNT(*) AS c FROM my_users');
   const salt = crypto.randomBytes(16).toString('hex');
   const u = { id: uid(), name, email };
-  await q(`INSERT INTO my_users (id,name,email,pass_salt,pass_hash,city,skills,is_admin,created_at)
-           VALUES (?,?,?,?,?,?,?,?,?)`,
+  const role = ['seeker','helper','both'].includes(req.body.role) ? req.body.role : '';
+  const payMode = ['paid','volunteer','both'].includes(req.body.payMode) ? req.body.payMode : '';
+  const priceUnit = ['hour','task'].includes(req.body.priceUnit) ? req.body.priceUnit : '';
+  await q(`INSERT INTO my_users (id,name,email,pass_salt,pass_hash,city,skills,role,pay_mode,price_amount,price_unit,is_admin,created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [u.id, name, email, salt, hashPass(pass, salt), clean(req.body.city, 60), clean(req.body.skills, 300),
+     role, payMode, payMode === 'volunteer' ? '' : clean(req.body.priceAmount, 40), priceUnit,
      Number(count.c) === 0 ? 1 : 0, now()]);
   const full = await one('SELECT * FROM my_users WHERE id=?', [u.id]);
   res.json({ token: makeToken(full), user: await publicUser(full, true) });
@@ -95,13 +100,17 @@ app.post('/api/auth/login', async (req, res) => {
 });
 app.get('/api/me', auth, async (req, res) => res.json(await publicUser(req.user, true)));
 app.put('/api/me', auth, async (req, res) => {
-  await q('UPDATE my_users SET name=?, city=?, areas=?, skills=?, availability=?, bio=? WHERE id=?',
+  const role = ['seeker','helper','both'].includes(req.body.role) ? req.body.role : (req.user.role || '');
+  const payMode = ['paid','volunteer','both'].includes(req.body.payMode) ? req.body.payMode : (req.user.pay_mode || '');
+  const priceUnit = ['hour','task'].includes(req.body.priceUnit) ? req.body.priceUnit : (req.user.price_unit || '');
+  await q('UPDATE my_users SET name=?, city=?, areas=?, skills=?, availability=?, bio=?, role=?, pay_mode=?, price_amount=?, price_unit=? WHERE id=?',
     [clean(req.body.name, 80) || req.user.name, clean(req.body.city, 60), clean(req.body.areas, 200),
-     clean(req.body.skills, 300), clean(req.body.availability, 120), clean(req.body.bio, 600), req.user.id]);
+     clean(req.body.skills, 300), clean(req.body.availability, 120), clean(req.body.bio, 600),
+     role, payMode, payMode === 'volunteer' ? '' : clean(req.body.priceAmount, 40), priceUnit, req.user.id]);
   res.json(await publicUser(await one('SELECT * FROM my_users WHERE id=?', [req.user.id]), true));
 });
 app.get('/api/helpers', async (req, res) => {
-  const rows = await q('SELECT * FROM my_users WHERE is_blocked=0 ORDER BY created_at DESC LIMIT 60');
+  const rows = await q("SELECT * FROM my_users WHERE is_blocked=0 AND (role='helper' OR role='both' OR role='' OR role IS NULL) ORDER BY created_at DESC LIMIT 60");
   res.json(await Promise.all(rows.map(u => publicUser(u))));
 });
 app.get('/api/users/:id', async (req, res) => {
@@ -117,6 +126,7 @@ app.get('/api/requests', async (req, res) => {
   if (req.query.status) { sql += ' AND status=?'; p.push(clean(req.query.status, 20)); }
   if (req.query.category) { sql += ' AND category_id=?'; p.push(clean(req.query.category, 40)); }
   if (req.query.city) { sql += ' AND city LIKE ?'; p.push('%' + clean(req.query.city, 60) + '%'); }
+  if (req.query.payMode) { sql += ' AND pay_mode=?'; p.push(clean(req.query.payMode, 20)); }
   if (req.query.q) { sql += ' AND (title LIKE ? OR description LIKE ?)'; const t = '%' + clean(req.query.q, 80) + '%'; p.push(t, t); }
   sql += ' ORDER BY created_at DESC LIMIT 100';
   res.json(await Promise.all((await q(sql, p)).map(requestView)));
@@ -127,10 +137,11 @@ app.post('/api/requests', auth, async (req, res) => {
   if (!title || !cat) return res.status(400).json({ error: 'בחרו קטגוריה וכתבו כותרת' });
   const id = uid();
   const image = typeof req.body.image === 'string' && req.body.image.startsWith('data:image/') && req.body.image.length < 1500000 ? req.body.image : null;
-  await q(`INSERT INTO my_requests (id,user_id,category_id,title,description,city,needed_date,budget,image,status,created_at,updated_at)
-           VALUES (?,?,?,?,?,?,?,?,?,'open',?,?)`,
+  const payMode = ['paid','volunteer'].includes(req.body.payMode) ? req.body.payMode : '';
+  await q(`INSERT INTO my_requests (id,user_id,category_id,title,description,city,needed_date,budget,pay_mode,image,status,created_at,updated_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,'open',?,?)`,
     [id, req.user.id, cat.id, title, clean(req.body.description, 2000), clean(req.body.city, 60),
-     clean(req.body.neededDate, 40), clean(req.body.budget, 60), image, now(), now()]);
+     clean(req.body.neededDate, 40), payMode === 'volunteer' ? '' : clean(req.body.budget, 60), payMode, image, now(), now()]);
   res.json(await requestView(await one('SELECT * FROM my_requests WHERE id=?', [id])));
 });
 app.get('/api/requests/:id', async (req, res) => {
@@ -151,9 +162,10 @@ app.get('/api/requests/:id', async (req, res) => {
 app.put('/api/requests/:id', auth, async (req, res) => {
   const r = await one('SELECT * FROM my_requests WHERE id=?', [req.params.id]);
   if (!r || (r.user_id !== req.user.id && !req.user.is_admin)) return res.status(403).json({ error: 'אין הרשאה' });
-  await q('UPDATE my_requests SET title=?, description=?, city=?, needed_date=?, budget=?, updated_at=? WHERE id=?',
+  const payMode = ['paid','volunteer'].includes(req.body.payMode) ? req.body.payMode : (r.pay_mode || '');
+  await q('UPDATE my_requests SET title=?, description=?, city=?, needed_date=?, budget=?, pay_mode=?, updated_at=? WHERE id=?',
     [clean(req.body.title, 140) || r.title, clean(req.body.description, 2000), clean(req.body.city, 60),
-     clean(req.body.neededDate, 40), clean(req.body.budget, 60), now(), r.id]);
+     clean(req.body.neededDate, 40), payMode === 'volunteer' ? '' : clean(req.body.budget, 60), payMode, now(), r.id]);
   res.json(await requestView(await one('SELECT * FROM my_requests WHERE id=?', [r.id])));
 });
 app.delete('/api/requests/:id', auth, async (req, res) => {

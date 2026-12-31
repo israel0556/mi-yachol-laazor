@@ -66,17 +66,66 @@ const SCHEMA = [
      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, blocked_id TEXT NOT NULL, created_at TEXT NOT NULL)`,
 ];
 const CATEGORIES = [
-  ['cat-home', 'תיקונים בבית', '🔧'], ['cat-tech', 'עזרה טכנית ומחשבים', '💻'],
-  ['cat-furniture', 'הרכבת רהיטים', '🪑'], ['cat-errands', 'קניות וסידורים', '🛒'],
-  ['cat-moving', 'הובלות קטנות', '🚚'], ['cat-learning', 'לימוד והדרכה', '📚'],
-  ['cat-business', 'עזרה לעסקים', '💼'], ['cat-other', 'משימות שונות', '🤝'],
+  ['cat-home', 'תיקונים בבית', '🔧'],
+  ['cat-electric', 'חשמל', '⚡'],
+  ['cat-plumbing', 'אינסטלציה', '🚿'],
+  ['cat-carpentry', 'נגרות', '🪚'],
+  ['cat-paint', 'צבע ושיפוצים', '🎨'],
+  ['cat-cleaning', 'ניקיון', '🧹'],
+  ['cat-garden', 'גינון', '🌿'],
+  ['cat-tech', 'מחשבים וטלפונים', '💻'],
+  ['cat-ai', 'בינה מלאכותית ואתרים', '🤖'],
+  ['cat-design', 'עיצוב וגרפיקה', '✏️'],
+  ['cat-video', 'צילום ועריכת וידאו', '🎬'],
+  ['cat-furniture', 'הרכבת רהיטים', '🪑'],
+  ['cat-moving', 'הובלות קטנות', '🚚'],
+  ['cat-errands', 'קניות וסידורים', '🛒'],
+  ['cat-delivery', 'שליחויות', '📦'],
+  ['cat-learning', 'לימוד פרטי והדרכה', '📚'],
+  ['cat-torah', 'שיעורי תורה', '📖'],
+  ['cat-languages', 'שפות', '🗣️'],
+  ['cat-music', 'מוזיקה', '🎵'],
+  ['cat-sport', 'ספורט וכושר', '🏃'],
+  ['cat-cooking', 'בישול ואפייה', '🍳'],
+  ['cat-babysit', 'בייביסיטר', '🧸'],
+  ['cat-elderly', 'ליווי ועזרה לקשישים', '💛'],
+  ['cat-business', 'עזרה לעסקים', '💼'],
+  ['cat-marketing', 'שיווק ורשתות חברתיות', '📱'],
+  ['cat-writing', 'כתיבה ועריכה', '✍️'],
+  ['cat-translate', 'תרגום', '🌐'],
+  ['cat-car', 'רכב ודרכים', '🚗'],
+  ['cat-pets', 'בעלי חיים', '🐾'],
+  ['cat-events', 'אירועים ושמחות', '🎉'],
+  ['cat-other', 'משימות שונות', '🤝'],
+];
+const MIGRATIONS = [
+  // הרשמה חדשה: צריך עזרה / רוצה לעזור / שניהם, בכסף או בהתנדבות, סכום
+  "ALTER TABLE my_users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE my_users ADD COLUMN IF NOT EXISTS pay_mode TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE my_users ADD COLUMN IF NOT EXISTS price_amount TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE my_users ADD COLUMN IF NOT EXISTS price_unit TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE my_requests ADD COLUMN IF NOT EXISTS pay_mode TEXT NOT NULL DEFAULT ''",
 ];
 async function init() {
   for (const s of SCHEMA) await q(s);
+  for (const m of MIGRATIONS) {
+    try { await q(m); } catch (e) {
+      // SQLite ישן לא תומך ב-IF NOT EXISTS בעמודה — מוסיפים ידנית אם חסר
+      const col = (m.match(/ADD COLUMN IF NOT EXISTS (\w+)/) || [])[1];
+      const table = (m.match(/ALTER TABLE (\w+)/) || [])[1];
+      if (mode === 'sqlite' && col && table) {
+        const cols = await q(`PRAGMA table_info(${table})`);
+        if (!cols.some(c => c.name === col))
+          await q(m.replace('ADD COLUMN IF NOT EXISTS', 'ADD COLUMN'));
+      } else if (!/already exists|duplicate/i.test(String(e.message))) throw e;
+    }
+  }
   for (let i = 0; i < CATEGORIES.length; i++) {
     const [id, name, icon] = CATEGORIES[i];
     if (!(await one('SELECT id FROM my_categories WHERE id=?', [id])))
       await q('INSERT INTO my_categories (id,name,icon,sort) VALUES (?,?,?,?)', [id, name, icon, i]);
+    else
+      await q('UPDATE my_categories SET name=?, icon=?, sort=? WHERE id=?', [name, icon, i, id]);
   }
 }
 module.exports = { q, one, init, mode };
