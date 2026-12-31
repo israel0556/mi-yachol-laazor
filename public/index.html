@@ -103,14 +103,16 @@ footer{padding:60px 0 40px;text-align:center;color:var(--muted);border-top:1px s
 .toast.on{opacity:1;transform:translateX(50%)}
 
 /* ===== Overlapping Layered Design ===== */
-.layer{position:relative;border-radius:38px 38px 0 0;box-shadow:0 -26px 64px rgba(0,0,0,.6),0 -2px 0 rgba(255,205,120,.18);margin-top:-68px}
+.layer{position:relative;border-radius:38px 38px 0 0;box-shadow:0 -30px 72px rgba(0,0,0,.65),0 -2px 0 rgba(255,205,120,.2);margin-top:-150px}
 .layer.first{margin-top:0;border-radius:0;box-shadow:none;position:sticky;top:0}
 .layer .veil{background:linear-gradient(180deg,rgba(7,11,24,.88),rgba(7,11,24,.45) 34%,rgba(7,11,24,.92))}
 section.block.layer{background:linear-gradient(175deg,#0d1531,#070b18 55%,#0a1026);padding-top:0}
 section.block.layer.alt{background:linear-gradient(175deg,#101a3d,#080d20 60%,#0d1330)}
-.layer .inner{padding-top:64px}
+.layer .inner{padding-top:190px}
+section.block.layer{padding-bottom:190px}
+.scene.layer .inner{padding-bottom:200px}
 .layer.first .inner{padding-top:110px}
-footer.layer{margin-top:-38px;background:#070b18;border-radius:38px 38px 0 0;box-shadow:0 -22px 54px rgba(0,0,0,.6);position:relative}
+footer.layer{margin-top:-100px;padding-top:150px;background:#070b18;border-radius:38px 38px 0 0;box-shadow:0 -26px 64px rgba(0,0,0,.65);position:relative}
 /* steps as overlapping layered cards */
 .steps{gap:0;align-items:start}
 .step{position:relative;box-shadow:0 24px 54px rgba(0,0,0,.5);background:linear-gradient(165deg,rgba(28,38,84,.92),rgba(13,19,44,.94))}
@@ -150,8 +152,11 @@ footer.layer{margin-top:-38px;background:#070b18;border-radius:38px 38px 0 0;box
 .grid.cats .cat:nth-child(3n+2){transform:translateY(16px)}
 .grid.cats .cat:hover{transform:translateY(-4px) scale(1.02);z-index:5}
 @media(max-width:820px){
- .layer{margin-top:-42px;border-radius:28px 28px 0 0}
- .layer .inner{padding-top:50px}
+ .layer{margin-top:-104px;border-radius:30px 30px 0 0}
+ .layer .inner{padding-top:140px}
+ section.block.layer{padding-bottom:140px}
+ .scene.layer .inner{padding-bottom:150px}
+ footer.layer{margin-top:-72px;padding-top:116px;border-radius:30px 30px 0 0}
  .steps{grid-template-columns:1fr}
  .step{padding:26px 24px 40px}
  .step:nth-child(1),.step:nth-child(2){padding-inline-end:24px}
@@ -162,6 +167,29 @@ footer.layer{margin-top:-38px;background:#070b18;border-radius:38px 38px 0 0;box
 }
 @media(prefers-reduced-motion:reduce){.layer.first{position:relative}}
 
+.how-btn{white-space:nowrap;flex:none}
+.sheet.wide{width:min(920px,100vw)}
+.sheet.wide .how-col.help{margin-top:44px}
+@media(max-width:820px){
+ .hbar{gap:7px;width:97vw}
+ .logo{font-size:.98rem;gap:6px}.logo-mark{width:34px;height:34px}
+ .how-btn{padding:7px 10px;font-size:.82rem}
+ .hactions{gap:6px}.hactions .btn{padding:7px 11px;font-size:.84rem}
+ .sheet.wide .how-col.help{margin-top:0}
+}
+@media(max-width:430px){
+ .hbar{gap:5px}
+ .logo{font-size:.85rem;gap:5px}.logo-mark{width:30px;height:30px}
+ .how-btn{padding:6px 8px;font-size:.75rem}
+ .hactions{gap:5px}.hactions .btn{padding:6px 8px;font-size:.78rem;white-space:nowrap}
+ .hactions .btn.ghost{display:none}
+ .avatar{width:34px;height:34px}
+}
+@media(max-width:350px){
+ .logo{font-size:.78rem}.logo-mark{display:none}
+ .how-btn{font-size:.7rem;padding:5px 6px}
+ .hactions .btn{font-size:.72rem;padding:5px 6px}
+}
 /* כפתור וואטסאפ צף */
 .wa-float{position:fixed;inset-inline-end:16px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:95;display:none;align-items:center;gap:9px;background:linear-gradient(135deg,#2ee06f,#1eb856);color:#fff;font-weight:950;font-size:1.02rem;padding:13px 20px 13px 17px;border-radius:999px;box-shadow:0 14px 38px rgba(37,211,102,.55),0 4px 14px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);animation:waPulse 2.4s infinite}
 .wa-float.on{display:inline-flex}
@@ -176,7 +204,7 @@ footer.layer{margin-top:-38px;background:#070b18;border-radius:38px 38px 0 0;box
 <body>
 <header><div class="hbar">
 <a class="logo" href="#" onclick="go('home');return false"><svg class="logo-mark" viewBox="0 0 64 64" role="img" aria-label="סמל מי יכול לעזור לי"><defs><linearGradient id="lgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3a3"/><stop offset=".55" stop-color="#ffc766"/><stop offset="1" stop-color="#ff9d4d"/></linearGradient><linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a5e"/><stop offset="1" stop-color="#0a1026"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="17" fill="url(#lgBg)" stroke="rgba(255,205,120,.55)" stroke-width="2"/><circle cx="20" cy="19" r="5" fill="#3ee6c4"/><circle cx="44" cy="19" r="5" fill="#ff9ec7"/><path d="M32 47S17.5 37.8 17.5 28.6c0-4.7 3.4-8.1 7.7-8.1 2.8 0 5.3 1.5 6.8 3.8 1.5-2.3 4-3.8 6.8-3.8 4.3 0 7.7 3.4 7.7 8.1C46.5 37.8 32 47 32 47Z" fill="url(#lgGold)"/><path d="M11 43c6 7 13 10 21 10s15-3 21-10" fill="none" stroke="#3ee6c4" stroke-width="4" stroke-linecap="round"/><path d="M14 39l-3 5M50 39l3 5" stroke="#3ee6c4" stroke-width="4" stroke-linecap="round"/></svg><span>מי יכול לעזור לי<small>צריכים עזרה? תמיד יש מישהו שיכול לעזור.</small></span></a>
-<nav class="main" id="topnav"></nav><div class="hactions" id="hactions"></div>
+<nav class="main" id="topnav"></nav><button class="btn ghost small how-btn" onclick="openHowItWorks()">🧭 איך זה עובד</button><div class="hactions" id="hactions"></div>
 </div></header>
 <nav class="bottomnav" id="bottomnav"></nav>
 <main id="app"></main>
@@ -327,8 +355,7 @@ async function viewHome(){
   <div class="inner"><h1 class="reveal">צריכים עזרה?<br><span class="hl">יש מי שיכול לעזור.</span></h1>
   <p class="lead reveal">מוצאים אנשים שיכולים לעזור לכם במשימות הקטנות והגדולות של החיים — בכסף או בהתנדבות, קרוב לבית.</p>
   <div class="cta-row reveal"><button class="btn" onclick="needHelp()">🙋 אני צריך עזרה</button>
-  <button class="btn ghost" onclick="wantHelp()">🤝 אני רוצה לעזור</button>
-  <button class="btn ghost" onclick="openAdminRequest()">📩 שלח בקשה למנהל</button></div>
+  <button class="btn ghost" onclick="wantHelp()">🤝 אני רוצה לעזור</button></div>
   <div class="scrollhint">גללו למטה ↓ הסיפור מתחיל</div></div></section>
  <section class="block layer alt" id="adminMsgSection" style="z-index:2;display:none"><div class="inner">
   <div class="card reveal in" style="max-width:820px;margin:0 auto;text-align:center;border-color:rgba(255,205,120,.5)">
@@ -339,46 +366,18 @@ async function viewHome(){
 
  <section class="scene layer" style="z-index:3"><div class="bgimg" data-parallax="0.2" style="background-image:url(img/robot-help.jpg)"></div><div class="veil"></div>
   <div class="inner"><div class="story-num reveal">01</div>
-  <div class="kicker reveal">🧭 מדריך קצר</div>
-  <h2 class="reveal">איך זה עובד?</h2>
-  <p class="sub reveal">מישהו צריך עזרה, מישהו אחר בדיוק יכול. הנה הדרך, צעד אחרי צעד — לשני הצדדים.</p>
-  <div class="how-grid">
-   <div class="how-col seek reveal">
-    <h3>🙋 צריכים עזרה?</h3>
-    <p class="how-sub">ככה מקבלים עזרה, בכסף או בהתנדבות:</p>
-    <ol class="how-steps">
-     <li><div class="n">1</div><div><b>נרשמים עם טלפון</b><span>הרשמה קצרה עם מספר טלפון, כדי שעוזרים יוכלו ליצור איתכם קשר בוואטסאפ.</span></div></li>
-     <li><div class="n">2</div><div><b>לוחצים ״בקשת עזרה״ ומפרסמים</b><span>בוחרים קטגוריה, כותבים מה צריך, ובוחרים: בכסף או בהתנדבות.</span></div></li>
-     <li><div class="n">3</div><div><b>מקבלים הצעות ובוחרים</b><span>עוזרים מציעים מחיר וזמינות — משווים, בודקים דירוג, ובוחרים את מי שמתאים.</span></div></li>
-     <li><div class="n">4</div><div><b>מדברים ומתאמים</b><span>בצ'אט הפנימי באתר או בוואטסאפ, וקובעים זמן ומקום.</span></div></li>
-     <li><div class="n">5</div><div><b>מסמנים שהושלם ומדרגים ⭐</b><span>אחרי שהמשימה בוצעה, מסמנים שהושלמה ומדרגים את העוזר בכוכבים.</span></div></li>
-    </ol>
-    <button class="btn" onclick="needHelp()">🙋 אני צריך עזרה</button>
-   </div>
-   <div class="how-col help reveal">
-    <h3>🤝 רוצים לעזור?</h3>
-    <p class="how-sub">ככה עוזרים לאחרים ומקבלים דירוג:</p>
-    <ol class="how-steps">
-     <li><div class="n">1</div><div><b>נרשמים ובוחרים ״רוצה לעזור״</b><span>ממלאים במה אתם יכולים לעזור, עיר, זמינות, ובכסף או בהתנדבות.</span></div></li>
-     <li><div class="n">2</div><div><b>רואים בקשות פתוחות ושולחים הצעה</b><span>נכנסים ל״בקשות״, בוחרים בקשה שמתאימה לכם, ושולחים הצעה עם מחיר וזמינות.</span></div></li>
-     <li><div class="n">3</div><div><b>נבחרים ומתאמים בוואטסאפ</b><span>אם בחרו אתכם, מדברים בצ'אט או בוואטסאפ וקובעים זמן ומקום.</span></div></li>
-     <li><div class="n">4</div><div><b>עוזרים ומסמנים הושלם</b><span>מבצעים את המשימה, והצד השני מסמן שהיא הושלמה.</span></div></li>
-     <li><div class="n">5</div><div><b>מקבלים דירוג כוכבים ⭐</b><span>הדירוג מופיע בפרופיל שלכם, ועוזר לאנשים הבאים לבחור בכם.</span></div></li>
-    </ol>
-    <button class="btn" onclick="wantHelp()">🤝 אני רוצה לעזור</button>
-   </div>
+  <div class="kicker reveal">✨ ככה זה עובד</div>
+  <h2 class="reveal">שלושה צעדים<br>ועזרה בדרך</h2>
+  <p class="sub reveal">מישהו צריך עזרה, מישהו אחר בדיוק יכול — והאתר מחבר ביניהם.</p>
+  <div class="steps">
+   <div class="step reveal"><div class="n">1</div><h3>🙋 מפרסמים בקשה</h3>
+    <p class="muted">נרשמים עם טלפון, לוחצים ״בקשת עזרה״ ומפרסמים מה צריך — בכסף או בהתנדבות.</p></div>
+   <div class="step reveal"><div class="n">2</div><h3>🤝 מקבלים הצעות</h3>
+    <p class="muted">עוזרים מציעים מחיר וזמינות. משווים, בודקים דירוג כוכבים, ובוחרים את מי שמתאים.</p></div>
+   <div class="step reveal"><div class="n">3</div><h3>💛 מתאמים ומדרגים</h3>
+    <p class="muted">מדברים בצ'אט או בוואטסאפ, העזרה מתבצעת, ובסיום מדרגים את העוזר בכוכבים ⭐</p></div>
   </div>
-  <div class="how-notes">
-   <div class="how-note reveal">
-    <h4>⭐ איך מקבלים דירוג?</h4>
-    <p>הדירוג מגיע רק מאנשים שעזרתם להם, אחרי משימה שהושלמה דרך האתר. אי אפשר לדרג את עצמך — ככה הדירוג נשאר אמיתי.</p>
-   </div>
-   <div class="how-note reveal">
-    <h4>📩 יש שאלה או תקלה?</h4>
-    <p>יש כפתור ״שלח בקשה למנהל״ לכל שאלה — ממלאים שם, טלפון והודעה, והמנהל חוזר אליכם בוואטסאפ.</p>
-    <button class="btn ghost small" onclick="openAdminRequest()">📩 שלח בקשה למנהל</button>
-   </div>
-  </div>
+  <div style="margin-top:56px" class="reveal"><button class="btn ghost" onclick="openHowItWorks()">🧭 המדריך המלא — איך זה עובד</button></div>
   </div></section>
 
  <section class="block layer" style="z-index:4"><div class="bgimg" data-parallax="0.15" style="background-image:url(img/chip-city.jpg)"></div><div class="veil"></div>
@@ -421,6 +420,50 @@ async function viewHome(){
  try{const hs=await api('/api/helpers');
   const el=$('#homeHelpers');if(el)el.innerHTML=hs.length?`<div class="grid cards">${hs.slice(0,6).map(helperCard).join('')}</div>`
    :`<div class="empty"><div class="big">🤝</div>עוד אין עוזרים — היו הראשונים להציע עזרה<br><br><button class="btn" onclick="wantHelp()">אני רוצה לעזור</button></div>`}catch{}
+}
+/* מדריך ״איך זה עובד״ — נפתח מהכפתור למעלה, לא תופס מקום בדף הבית */
+function openHowItWorks(){
+ openModal(`<div class="kicker">🧭 מדריך קצר</div>
+ <h3 style="font-size:1.9rem">איך זה עובד?</h3>
+ <p class="muted" style="margin-bottom:22px">מישהו צריך עזרה, מישהו אחר בדיוק יכול. הנה הדרך, צעד אחרי צעד — לשני הצדדים.</p>
+<div class="how-grid">
+   <div class="how-col seek">
+    <h3>🙋 צריכים עזרה?</h3>
+    <p class="how-sub">ככה מקבלים עזרה, בכסף או בהתנדבות:</p>
+    <ol class="how-steps">
+     <li><div class="n">1</div><div><b>נרשמים עם טלפון</b><span>הרשמה קצרה עם מספר טלפון, כדי שעוזרים יוכלו ליצור איתכם קשר בוואטסאפ.</span></div></li>
+     <li><div class="n">2</div><div><b>לוחצים ״בקשת עזרה״ ומפרסמים</b><span>בוחרים קטגוריה, כותבים מה צריך, ובוחרים: בכסף או בהתנדבות.</span></div></li>
+     <li><div class="n">3</div><div><b>מקבלים הצעות ובוחרים</b><span>עוזרים מציעים מחיר וזמינות — משווים, בודקים דירוג, ובוחרים את מי שמתאים.</span></div></li>
+     <li><div class="n">4</div><div><b>מדברים ומתאמים</b><span>בצ'אט הפנימי באתר או בוואטסאפ, וקובעים זמן ומקום.</span></div></li>
+     <li><div class="n">5</div><div><b>מסמנים שהושלם ומדרגים ⭐</b><span>אחרי שהמשימה בוצעה, מסמנים שהושלמה ומדרגים את העוזר בכוכבים.</span></div></li>
+    </ol>
+    <button class="btn" onclick="needHelp()">🙋 אני צריך עזרה</button>
+   </div>
+   <div class="how-col help">
+    <h3>🤝 רוצים לעזור?</h3>
+    <p class="how-sub">ככה עוזרים לאחרים ומקבלים דירוג:</p>
+    <ol class="how-steps">
+     <li><div class="n">1</div><div><b>נרשמים ובוחרים ״רוצה לעזור״</b><span>ממלאים במה אתם יכולים לעזור, עיר, זמינות, ובכסף או בהתנדבות.</span></div></li>
+     <li><div class="n">2</div><div><b>רואים בקשות פתוחות ושולחים הצעה</b><span>נכנסים ל״בקשות״, בוחרים בקשה שמתאימה לכם, ושולחים הצעה עם מחיר וזמינות.</span></div></li>
+     <li><div class="n">3</div><div><b>נבחרים ומתאמים בוואטסאפ</b><span>אם בחרו אתכם, מדברים בצ'אט או בוואטסאפ וקובעים זמן ומקום.</span></div></li>
+     <li><div class="n">4</div><div><b>עוזרים ומסמנים הושלם</b><span>מבצעים את המשימה, והצד השני מסמן שהיא הושלמה.</span></div></li>
+     <li><div class="n">5</div><div><b>מקבלים דירוג כוכבים ⭐</b><span>הדירוג מופיע בפרופיל שלכם, ועוזר לאנשים הבאים לבחור בכם.</span></div></li>
+    </ol>
+    <button class="btn" onclick="wantHelp()">🤝 אני רוצה לעזור</button>
+   </div>
+  </div>
+  <div class="how-notes">
+   <div class="how-note">
+    <h4>⭐ איך מקבלים דירוג?</h4>
+    <p>הדירוג מגיע רק מאנשים שעזרתם להם, אחרי משימה שהושלמה דרך האתר. אי אפשר לדרג את עצמך — ככה הדירוג נשאר אמיתי.</p>
+   </div>
+   <div class="how-note">
+    <h4>📩 יש שאלה או תקלה?</h4>
+    <p>יש כפתור ״שלח בקשה למנהל״ לכל שאלה — ממלאים שם, טלפון והודעה, והמנהל חוזר אליכם בוואטסאפ.</p>
+    <button class="btn ghost small" onclick="openAdminRequest()">📩 שלח בקשה למנהל</button>
+   </div>
+  </div>
+ `,true);
 }
 function needHelp(){if(me)startPublish();else{pendingRole='seeker';openAuth('register')}}
 function wantHelp(){
@@ -486,7 +529,7 @@ async function viewHelpers(){
   :`<div class="empty"><div class="big">🤝</div>עוד אין עוזרים — היו הראשונים להציע עזרה<br><br><button class="btn" onclick="wantHelp()">אני רוצה לעזור</button></div>`;
  }catch(e){$('#helpList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
 }
-function openModal(html){$('#sheet').innerHTML=`<button class="x" onclick="closeModal()">✕</button>`+html;$('#modal').classList.add('on')}
+function openModal(html,wide){const sh=$('#sheet');sh.className='sheet'+(wide?' wide':'');sh.innerHTML=`<button class="x" onclick="closeModal()">✕</button>`+html;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on');detailWa=null;updateWaFloat()}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 function selOpt(el,group){$$(`[data-group="${group}"]`).forEach(o=>o.classList.remove('sel'));el.classList.add('sel');
