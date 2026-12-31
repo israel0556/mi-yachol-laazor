@@ -66,6 +66,10 @@ const SCHEMA = [
      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, blocked_id TEXT NOT NULL, created_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS my_settings (
      key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT '')`,
+  `CREATE TABLE IF NOT EXISTS my_admin_requests (
+     id TEXT PRIMARY KEY, user_id TEXT, name TEXT NOT NULL, phone TEXT NOT NULL,
+     subject TEXT NOT NULL DEFAULT 'other', message TEXT NOT NULL,
+     status TEXT NOT NULL DEFAULT 'new', created_at TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT '')`,
 ];
 const CATEGORIES = [
   ['cat-home', 'תיקונים בבית', '🔧'],

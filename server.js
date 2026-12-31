@@ -104,6 +104,38 @@ app.get('/api/site', async (req, res) => {
     ...(admin && admin.phone ? { adminPhone: admin.phone } : {}) });
 });
 
+/* טופס שליחת בקשה למנהל — ציבורי (גם לאנונימי), עם הגבלת קצב נגד ספאם.
+   הבקשות נשמרות ומוצגות רק בפאנל הניהול אחרי פתיחת סיסמה. */
+const ADMIN_REQ_SUBJECTS = ['question', 'bug', 'help', 'report', 'other'];
+const adminReqHits = new Map(); // key -> [timestamps]
+function adminReqRateLimited(req, phone) {
+  const cutoff = Date.now() - 60 * 60 * 1000; // שעה
+  for (const [key, limit] of [[`ip:${req.ip || ''}`, 5], [`phone:${phone}`, 3]]) {
+    const hits = (adminReqHits.get(key) || []).filter(t => t > cutoff);
+    if (hits.length >= limit) { adminReqHits.set(key, hits); return true; }
+    hits.push(Date.now()); adminReqHits.set(key, hits);
+  }
+  if (adminReqHits.size > 5000) adminReqHits.clear();
+  return false;
+}
+app.post('/api/admin-requests', async (req, res) => {
+  const name = clean(req.body.name, 80);
+  const phone = normalizePhone(req.body.phone);
+  const subject = ADMIN_REQ_SUBJECTS.includes(req.body.subject) ? req.body.subject : 'other';
+  const message = clean(req.body.message, 2000);
+  if (!name) return res.status(400).json({ error: 'מלאו שם' });
+  if (!phone) return res.status(400).json({ error: 'מלאו מספר טלפון ישראלי תקין, למשל 050-1234567 — כדי שהמנהל יוכל לחזור אליכם בוואטסאפ' });
+  if (!message) return res.status(400).json({ error: 'כתבו את ההודעה למנהל' });
+  if (adminReqRateLimited(req, phone))
+    return res.status(429).json({ error: 'שלחתם כמה בקשות בזמן קצר — חכו קצת ונסו שוב, או שלחו הודעת וואטסאפ למנהל' });
+  const me = await maybeAuth(req);
+  const id = uid();
+  await q(`INSERT INTO my_admin_requests (id,user_id,name,phone,subject,message,status,created_at,updated_at)
+           VALUES (?,?,?,?,?,?,'new',?,?)`,
+    [id, me ? me.id : null, name, phone, subject, message, now(), now()]);
+  res.json({ ok: true, id });
+});
+
 app.post('/api/auth/register', async (req, res) => {
   const name = clean(req.body.name, 80), email = clean(req.body.email, 120).toLowerCase(), pass = String(req.body.password || '');
   if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || pass.length < 6)
@@ -386,7 +418,33 @@ app.get('/api/admin/overview', auth, adminOnly, async (req, res) => {
   const count = async (t) => Number((await one(`SELECT COUNT(*) AS c FROM ${t}`)).c);
   res.json({ users: await count('my_users'), requests: await count('my_requests'),
     offers: await count('my_offers'), ratings: await count('my_ratings'),
-    openReports: Number((await one("SELECT COUNT(*) AS c FROM my_reports WHERE status='open'")).c) });
+    openReports: Number((await one("SELECT COUNT(*) AS c FROM my_reports WHERE status='open'")).c),
+    adminRequestsNew: Number((await one("SELECT COUNT(*) AS c FROM my_admin_requests WHERE status='new'")).c),
+    adminRequests: await count('my_admin_requests') });
+});
+/* בקשות שנשלחו למנהל מהטופס הציבורי — רק מנהל עם פתיחת סיסמה רואה */
+app.get('/api/admin/admin-requests', auth, adminOnly, async (req, res) => {
+  const rows = await q(`SELECT a.*, u.name AS user_name, u.email AS user_email
+    FROM my_admin_requests a LEFT JOIN my_users u ON u.id=a.user_id
+    ORDER BY CASE WHEN a.status='new' THEN 0 ELSE 1 END, a.created_at DESC LIMIT 300`);
+  res.json({ newCount: rows.filter(r => r.status === 'new').length,
+    items: rows.map(r => ({ id: r.id, userId: r.user_id, userName: r.user_name || '',
+      name: r.name, phone: r.phone, subject: r.subject, message: r.message,
+      status: r.status, createdAt: r.created_at, updatedAt: r.updated_at })) });
+});
+app.post('/api/admin/admin-requests/:id/status', auth, adminOnly, async (req, res) => {
+  const status = ['new', 'handled'].includes(req.body.status) ? req.body.status : null;
+  if (!status) return res.status(400).json({ error: 'סטטוס לא תקין' });
+  const r = await one('SELECT id FROM my_admin_requests WHERE id=?', [req.params.id]);
+  if (!r) return res.status(404).json({ error: 'הבקשה לא נמצאה' });
+  await q('UPDATE my_admin_requests SET status=?, updated_at=? WHERE id=?', [status, now(), r.id]);
+  res.json({ ok: true, status });
+});
+app.delete('/api/admin/admin-requests/:id', auth, adminOnly, async (req, res) => {
+  const r = await one('SELECT id FROM my_admin_requests WHERE id=?', [req.params.id]);
+  if (!r) return res.status(404).json({ error: 'הבקשה לא נמצאה' });
+  await q('DELETE FROM my_admin_requests WHERE id=?', [r.id]);
+  res.json({ ok: true });
 });
 app.get('/api/admin/users', auth, adminOnly, async (req, res) => {
   const rows = await q('SELECT * FROM my_users ORDER BY created_at DESC LIMIT 200');
@@ -476,6 +534,7 @@ app.delete('/api/admin/users/:id', auth, adminOnly, async (req, res) => {
   await q('DELETE FROM my_blocks WHERE user_id=? OR blocked_id=?', [id, id]);
   await q('DELETE FROM my_offers WHERE user_id=?', [id]);
   await q('DELETE FROM my_requests WHERE user_id=?', [id]);
+  await q('UPDATE my_admin_requests SET user_id=NULL WHERE user_id=?', [id]);
   await q('DELETE FROM my_users WHERE id=?', [id]);
   res.json({ ok: true, deleted: u.name });
 });
