@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מי יכול לעזור לי — צריכים עזרה? תמיד יש מישהו שיכול לעזור.</title>
+<meta name="description" content="מי יכול לעזור לי — פלטפורמה שמחברת בין אנשים שזקוקים לעזרה לבין אנשים שיכולים לעזור.">
+<style>
+:root{--bg:#171009;--bg2:#241708;--card:#fff8ee;--ink:#2b1c0d;--gold:#e8a33d;--gold2:#f6c453;--cream:#fff3df;--muted:#8a7358;--line:#ecd9b8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--cream);overflow-x:hidden}
+a{color:inherit}button{font-family:inherit;cursor:pointer}
+header{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:14px;padding:12px 18px;background:linear-gradient(180deg,rgba(23,16,9,.92),rgba(23,16,9,.55));backdrop-filter:blur(8px)}
+.logo{font-size:24px;font-weight:900;color:var(--gold2);white-space:nowrap}
+.logo small{display:block;font-size:11px;color:var(--cream);font-weight:400}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+nav button,.btn{border:1px solid rgba(246,196,83,.5);background:rgba(255,248,238,.08);color:var(--cream);border-radius:999px;padding:8px 14px;font-size:14px}
+.btn.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#2b1c0d;font-weight:800;border:none}
+.btn.big{font-size:19px;padding:16px 30px}
+section{padding:90px 20px;max-width:1150px;margin:auto;position:relative}
+.hero{min-height:100svh;max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ background:radial-gradient(900px 500px at 50% 20%,#5a3a12 0%,transparent 60%),radial-gradient(700px 400px at 80% 90%,#3d2708 0%,transparent 60%),linear-gradient(180deg,#1d1206,#171009)}
+#net{position:absolute;inset:0;width:100%;height:100%;opacity:.75}
+.hero>*{position:relative;z-index:2}
+.hero h1{font-size:clamp(38px,8vw,84px);margin:0 0 14px;line-height:1.08;text-shadow:0 6px 40px rgba(0,0,0,.6)}
+.hero h1 .g{color:var(--gold2)}
+.hero p{font-size:clamp(17px,3vw,24px);max-width:720px;margin:0 auto 30px;color:#ffe9c4}
+.cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.scrollhint{margin-top:44px;color:var(--gold2);animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(10px)}}
+h2{font-size:clamp(28px,5vw,46px);text-align:center;margin:0 0 12px}
+.sub{text-align:center;color:#e8d3ac;margin:0 auto 36px;max-width:680px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;box-shadow:0 18px 40px rgba(0,0,0,.35);border:1px solid var(--line)}
+.card h3{margin:6px 0 8px;font-size:19px}.card p{color:#5c4a33;margin:4px 0;line-height:1.5}
+.cat{font-size:40px}.tag{display:inline-block;background:#fbe8c4;color:#7a4d12;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.step{background:linear-gradient(160deg,#2e1e0c,#211507);border:1px solid rgba(246,196,83,.35);border-radius:22px;padding:26px;text-align:center}
+.step .n{font-size:52px;font-weight:900;color:var(--gold2)}
+.reveal{opacity:0;transform:translateY(46px) scale(.98);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+.story{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.story .big{font-size:clamp(30px,6vw,58px);font-weight:900;line-height:1.2;max-width:820px}
+.story .big .g{color:var(--gold2)}
+.final{text-align:center;background:radial-gradient(800px 420px at 50% 50%,#5a3a12,transparent 65%)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font-family:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.filters input,.filters select{width:auto;flex:1;min-width:150px}
+.empty{text-align:center;padding:44px 20px;border:2px dashed rgba(246,196,83,.45);border-radius:22px;color:#ffe9c4}
+.avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),#b96a1e);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900}
+.row{display:flex;gap:12px;align-items:center}
+dialog{border:none;border-radius:22px;padding:0;max-width:560px;width:calc(100% - 28px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,6,2,.7)}
+.modal{padding:24px}.modal h3{margin:0 0 16px;font-size:23px}
+.modal label{display:block;margin:12px 0 5px;font-weight:700}
+.err{color:#b3261e;min-height:20px;margin-top:8px}
+.ok{color:#1e7a34}
+.chatbox{height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px}
+.msg{max-width:78%;padding:10px 14px;border-radius:16px;background:#f3e5cb;align-self:flex-start}
+.msg.mine{background:linear-gradient(135deg,var(--gold2),var(--gold));align-self:flex-end}
+.msg small{display:block;color:#7a6547;font-size:11px;margin-top:3px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{border-radius:999px;border:1px solid rgba(246,196,83,.5);background:transparent;color:var(--cream);padding:8px 16px}
+.tabs button.on{background:var(--gold);color:#2b1c0d;font-weight:800}
+footer{text-align:center;padding:40px 20px;color:#c9ab7c}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">מי יכול לעזור לי<small>צריכים עזרה? תמיד יש מישהו שיכול לעזור.</small></div>
+  <nav id="nav"></nav>
+</header>
+
+<div class="hero">
+  <canvas id="net"></canvas>
+  <h1>צריכים עזרה?<br><span class="g">יש מי שיכול לעזור.</span></h1>
+  <p>מוצאים אנשים שיכולים לעזור לכם במשימות הקטנות והגדולות של החיים.</p>
+  <div class="cta">
+    <button class="btn primary big" onclick="startRequest()">אני צריך עזרה</button>
+    <button class="btn big" onclick="go('requests')">אני רוצה לעזור</button>
+  </div>
+  <div class="scrollhint">גללו למטה ↓</div>
+</div>
+
+<section class="story reveal"><div class="big">אדם אחד <span class="g">זקוק לעזרה</span>…</div><p class="sub">מדף ליפול, מחשב תקוע, קניות לסבתא — לכל אחד יש רגע כזה.</p></section>
+<section class="story reveal"><div class="big">אדם אחר, לא רחוק, <span class="g">יכול לעזור</span>.</div><p class="sub">יש לו את הידיים, את הזמן ואת הלב.</p></section>
+<section class="story reveal"><div class="big">אנחנו <span class="g">מחברים ביניהם</span>.</div><p class="sub">בקשה, הצעות, בחירה, צ'אט — והמשימה יוצאת לדרך.</p></section>
+<section class="story reveal"><div class="big">והמשימה <span class="g">מתבצעת</span> 🤝</div><p class="sub">דירוג הדדי, תודה, וחיבור חדש בין אנשים.</p></section>
+
+<section id="how">
+  <h2>איך זה עובד?</h2><p class="sub">שלושה שלבים פשוטים</p>
+  <div class="steps">
+    <div class="step reveal"><div class="n">1</div><h3>מפרסמים בקשת עזרה</h3><p>קטגוריה, תיאור, אזור ומועד — בדקה אחת.</p></div>
+    <div class="step reveal"><div class="n">2</div><h3>מקבלים הצעות מאנשים</h3><p>הודעה אישית, מחיר וזמינות, עם פרופיל ודירוג.</p></div>
+    <div class="step reveal"><div class="n">3</div><h3>בוחרים, מתחברים ומשלימים</h3><p>צ'אט פנימי, ביצוע המשימה ודירוג הדדי.</p></div>
+  </div>
+</section>
+
+<section id="categories">
+  <h2>במה אפשר לעזור?</h2><p class="sub">בחרו קטגוריה ופרסמו בקשה, או חפשו בקשות פתוחות</p>
+  <div class="grid" id="cats"></div>
+</section>
+
+<section id="requests">
+  <h2>בקשות פתוחות</h2><p class="sub">אנשים שמחכים לעזרה עכשיו — אזור כללי בלבד, בלי כתובות מדויקות</p>
+  <div class="filters">
+    <input id="f-q" placeholder="חיפוש חופשי…" oninput="loadRequests()">
+    <input id="f-city" placeholder="עיר / אזור" oninput="loadRequests()">
+    <select id="f-cat" onchange="loadRequests()"><option value="">כל הקטגוריות</option></select>
+    <select id="f-status" onchange="loadRequests()">
+      <option value="open">פתוחות</option><option value="">הכול</option>
+      <option value="in_progress">בביצוע</option><option value="completed">הושלמו</option>
+    </select>
+  </div>
+  <div class="grid" id="reqs"></div>
+</section>
+
+<section id="helpers">
+  <h2>אנשים שעוזרים</h2><p class="sub">המעגל גדל בכל יום — הצטרפו גם אתם</p>
+  <div class="grid" id="helpersGrid"></div>
+</section>
+
+<section id="mine" style="display:none">
+  <h2>האזור האישי שלי</h2>
+  <div class="tabs" id="myTabs"></div>
+  <div id="myBody"></div>
+</section>
+
+<section id="admin" style="display:none">
+  <h2>פאנל ניהול</h2><div id="adminBody"></div>
+</section>
+
+<section class="final">
+  <h2 style="font-size:clamp(32px,6vw,56px)">לפעמים כל מה שצריך<br>הוא אדם אחד שיעזור.</h2>
+  <div class="cta" style="margin-top:26px">
+    <button class="btn primary big" onclick="startRequest()">פרסום בקשת עזרה</button>
+    <button class="btn big" onclick="joinHelpers()">הצטרפות למעגל העוזרים</button>
+  </div>
+</section>
+<footer>מי יכול לעזור לי · צריכים עזרה? תמיד יש מישהו שיכול לעזור.</footer>
+
+<dialog id="dlg"><div class="modal" id="dlgBody"></div></dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+let token=localStorage.getItem('my_token')||'', me=null, cats=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,opts={}){
+  const r=await fetch(path,{headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...opts});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||'שגיאה');
+  return d;
+}
+function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+function openDlg(html){$('#dlgBody').innerHTML=html;$('#dlg').showModal()}
+function closeDlg(){$('#dlg').close()}
+function starsTxt(u){return u.ratingsCount?('⭐ '+u.rating+' ('+u.ratingsCount+')'):'עדיין בלי דירוג'}
+
+function renderNav(){
+  $('#nav').innerHTML =
+    `<button onclick="go('requests')">בקשות</button><button onclick="go('helpers')">עוזרים</button>`+
+    (me?`<button onclick="showMine()">האזור שלי</button><button onclick="showChats()">הודעות</button>
+         ${me.isAdmin?'<button onclick="showAdmin()">ניהול</button>':''}
+         <button onclick="editProfile()">${esc(me.name)}</button><button onclick="logout()">יציאה</button>`
+       :`<button onclick="authDlg('login')">התחברות</button><button class="btn primary" onclick="authDlg('register')">הרשמה</button>`);
+}
+function authDlg(mode){
+  openDlg(`<h3>${mode==='register'?'הרשמה למי יכול לעזור לי':'התחברות'}</h3>
+  ${mode==='register'?'<label>שם תצוגה</label><input id="a-name"><label>עיר</label><input id="a-city"><label>במה אתם יכולים לעזור?</label><input id="a-skills" placeholder="למשל: תיקונים, מחשבים, הובלות">':''}
+  <label>אימייל</label><input id="a-email" type="email">
+  <label>סיסמה</label><input id="a-pass" type="password">
+  <div class="err" id="a-err"></div>
+  <div class="row" style="margin-top:14px"><button class="btn primary" onclick="doAuth('${mode}')">${mode==='register'?'הרשמה':'התחברות'}</button>
+  <button class="btn" style="color:var(--ink)" onclick="closeDlg()">ביטול</button></div>`);
+}
+async function doAuth(mode){
+  try{
+    const body={email:$('#a-email').value,password:$('#a-pass').value};
+    if(mode==='register'){body.name=$('#a-name').value;body.city=$('#a-city').value;body.skills=$('#a-skills').value}
+    const d=await api('/api/auth/'+mode,{method:'POST',body:JSON.stringify(body)});
+    token=d.token;me=d.user;localStorage.setItem('my_token',token);
+    closeDlg();renderNav();loadHelpers();
+    if(window._afterAuth){const f=window._afterAuth;window._afterAuth=null;f()}
+  }catch(e){$('#a-err').textContent=e.message}
+}
+function logout(){token='';me=null;localStorage.removeItem('my_token');renderNav();$('#mine').style.display='none';$('#admin').style.display='none'}
+function needAuth(fn){ if(me) fn(); else {window._afterAuth=fn;authDlg('register')} }
+function joinHelpers(){ needAuth(()=>editProfile()) }
+
+function editProfile(){
+  openDlg(`<h3>הפרופיל שלי</h3>
+  <label>שם</label><input id="p-name" value="${esc(me.name)}">
+  <label>עיר</label><input id="p-city" value="${esc(me.city)}">
+  <label>אזורי פעילות</label><input id="p-areas" value="${esc(me.areas)}" placeholder="למשל: אשדוד והסביבה">
+  <label>תחומי עזרה</label><input id="p-skills" value="${esc(me.skills)}">
+  <label>זמינות</label><input id="p-avail" value="${esc(me.availability)}" placeholder="למשל: ערבים וסופי שבוע">
+  <label>קצת עליי</label><textarea id="p-bio" rows="3">${esc(me.bio)}</textarea>
+  <div class="err" id="p-err"></div>
+  <div class="row" style="margin-top:14px"><button class="btn primary" onclick="saveProfile()">שמירה</button>
+  <button class="btn" style="color:var(--ink)" onclick="closeDlg()">סגירה</button></div>`);
+}
+async function saveProfile(){
+  try{ me=await api('/api/me',{method:'PUT',body:JSON.stringify({name:$('#p-name').value,city:$('#p-city').value,
+    areas:$('#p-areas').value,skills:$('#p-skills').value,availability:$('#p-avail').value,bio:$('#p-bio').value})});
+    closeDlg();renderNav();loadHelpers();
+  }catch(e){$('#p-err').textContent=e.message}
+}
+
+let wiz={};
+function startRequest(catId){ needAuth(()=>{ wiz={step:1,categoryId:catId||''}; wizDlg(); }) }
+function wizDlg(){
+  const s=wiz.step;
+  let body='';
+  if(s===1) body=`<h3>פרסום בקשת עזרה — קטגוריה</h3><div class="grid" style="grid-template-columns:1fr 1fr">`+
+    cats.map(c=>`<button class="btn" style="color:var(--ink);padding:18px" onclick="wiz.categoryId='${c.id}';wiz.step=2;wizDlg()">${c.icon} ${esc(c.name)}</button>`).join('')+`</div>`;
+  else if(s===2) body=`<h3>מה צריך?</h3><label>כותרת</label><input id="w-title" value="${esc(wiz.title||'')}" placeholder="למשל: לתלות מדף בסלון">
+    <label>תיאור</label><textarea id="w-desc" rows="4">${esc(wiz.description||'')}</textarea>
+    <label>תמונה (אופציונלי)</label><input id="w-img" type="file" accept="image/*">
+    <div class="row" style="margin-top:14px"><button class="btn primary" onclick="wiz2()">המשך</button></div>`;
+  else body=`<h3>איפה ומתי?</h3><label>עיר / אזור (בלי כתובת מדויקת)</label><input id="w-city" value="${esc(wiz.city||me.city||'')}">
+    <label>מועד נדרש</label><input id="w-date" type="date" value="${esc(wiz.neededDate||'')}">
+    <label>תקציב (אופציונלי)</label><input id="w-budget" value="${esc(wiz.budget||'')}" placeholder="למשל: עד 150 ₪ / בהתנדבות">
+    <div class="err" id="w-err"></div>
+    <div class="row" style="margin-top:14px"><button class="btn primary" onclick="publishReq()">פרסום הבקשה</button>
+    <button class="btn" style="color:var(--ink)" onclick="wiz.step=2;wizDlg()">חזרה</button></div>`;
+  openDlg(body+`<div style="margin-top:12px;color:var(--muted)">שלב ${s} מתוך 3</div>`);
+}
+function wiz2(){
+  wiz.title=$('#w-title').value;wiz.description=$('#w-desc').value;
+  const f=$('#w-img').files[0];
+  if(f){const r=new FileReader();r.onload=()=>{wiz.image=r.result;wiz.step=3;wizDlg()};r.readAsDataURL(f)}
+  else{wiz.step=3;wizDlg()}
+}
+async function publishReq(){
+  try{
+    const d=await api('/api/requests',{method:'POST',body:JSON.stringify({categoryId:wiz.categoryId,title:wiz.title,
+      description:wiz.description,image:wiz.image||null,city:$('#w-city').value,neededDate:$('#w-date').value,budget:$('#w-budget').value})});
+    closeDlg();loadRequests();openRequest(d.id);
+  }catch(e){$('#w-err').textContent=e.message}
+}
+
+function reqCard(r){
+  return `<div class="card reveal in">
+    ${r.image?`<img src="${r.image}" style="width:100%;border-radius:14px;max-height:180px;object-fit:cover">`:''}
+    <span class="tag">${r.category?r.category.icon+' '+esc(r.category.name):''}</span>
+    <span class="tag">${r.status==='open'?'פתוחה':r.status==='in_progress'?'בביצוע':'הושלמה'}</span>
+    <h3>${esc(r.title)}</h3><p>${esc(r.description).slice(0,140)}</p>
+    <p>📍 ${esc(r.city||'לא צוין')} ${r.neededDate?'· 📅 '+esc(r.neededDate):''} ${r.budget?'· 💰 '+esc(r.budget):''}</p>
+    <p>מאת ${esc(r.owner?r.owner.name:'')} · ${r.offersCount} הצעות</p>
+    <button class="btn primary" onclick="openRequest('${r.id}')">אני יכול לעזור</button></div>`;
+}
+async function loadRequests(){
+  const qs=new URLSearchParams({status:$('#f-status').value,category:$('#f-cat').value,city:$('#f-city').value,q:$('#f-q').value});
+  const rows=await api('/api/requests?'+qs);
+  $('#reqs').innerHTML=rows.length?rows.map(reqCard).join('')
+    :`<div class="empty" style="grid-column:1/-1">עדיין אין בקשות כאן 🌱<br><br>
+      <button class="btn primary big" onclick="startRequest()">פרסמו את הבקשה הראשונה</button></div>`;
+}
+async function openRequest(id){
+  const r=await api('/api/requests/'+id);
+  const mine=me&&r.owner&&me.id===r.owner.id;
+  openDlg(`<span class="tag">${r.category?r.category.icon+' '+esc(r.category.name):''}</span>
+  <h3 style="margin-top:10px">${esc(r.title)}</h3>
+  ${r.image?`<img src="${r.image}" style="width:100%;border-radius:14px">`:''}
+  <p>${esc(r.description)}</p>
+  <p>📍 ${esc(r.city)} ${r.neededDate?'· 📅 '+esc(r.neededDate):''} ${r.budget?'· 💰 '+esc(r.budget):''}</p>
+  <p>מאת <b>${esc(r.owner.name)}</b> · ${starsTxt(r.owner)} · ${r.owner.completed} משימות שהושלמו</p>
+  <h4>הצעות (${r.offers.length})</h4>
+  ${r.offers.map(o=>`<div class="card" style="margin-bottom:10px"><div class="row"><div class="avatar">${esc((o.user.name||'?')[0])}</div>
+    <div><b>${esc(o.user.name)}</b><br><small>${starsTxt(o.user)} · ${esc(o.user.city||'')}</small></div></div>
+    ${o.message!==undefined?`<p>${esc(o.message)}</p><p>${o.price?'💰 '+esc(o.price):''} ${o.availability?'· 🕐 '+esc(o.availability):''}</p>`:''}
+    <p><span class="tag">${o.status==='chosen'?'נבחרה':o.status==='rejected'?'לא נבחרה':'ממתינה'}</span></p>
+    ${mine&&r.status==='open'?`<button class="btn primary" onclick="chooseOffer('${r.id}','${o.id}')">בחירה בהצעה זו</button>`:''}
+    </div>`).join('')||'<p>עדיין אין הצעות — היו הראשונים!</p>'}
+  <div class="row" style="flex-wrap:wrap;margin-top:14px">
+  ${!mine&&r.status==='open'?`<button class="btn primary" onclick="offerDlg('${r.id}')">אני יכול לעזור</button>`:''}
+  ${mine?`<button class="btn" style="color:var(--ink)" onclick="editReq('${r.id}')">עריכה</button>
+          <button class="btn" style="color:#b3261e" onclick="delReq('${r.id}')">מחיקה</button>`:''}
+  ${r.status==='in_progress'&&me?`<button class="btn primary" onclick="completeReq('${r.id}')">סימון כהושלמה</button>`:''}
+  ${r.status==='completed'&&me?`<button class="btn primary" onclick="rateDlg('${r.id}')">דירוג</button>`:''}
+  <button class="btn" style="color:var(--ink)" onclick="reportDlg('request','${r.id}')">דיווח</button>
+  <button class="btn" style="color:var(--ink)" onclick="closeDlg()">סגירה</button></div>`);
+}
+function offerDlg(id){
+  needAuth(()=>openDlg(`<h3>הצעת עזרה</h3>
+  <label>הודעה אישית</label><textarea id="o-msg" rows="3" placeholder="שלום! אשמח לעזור…"></textarea>
+  <label>מחיר מוצע (אם רלוונטי)</label><input id="o-price" placeholder="למשל: 100 ₪ / בהתנדבות">
+  <label>מתי אתם זמינים?</label><input id="o-avail" placeholder="למשל: מחר בערב">
+  <div class="err" id="o-err"></div>
+  <div class="row" style="margin-top:14px"><button class="btn primary" onclick="sendOffer('${id}')">שליחת הצעה</button>
+  <button class="btn" style="color:var(--ink)" onclick="closeDlg()">ביטול</button></div>`));
+}
+async function sendOffer(id){
+  try{await api(`/api/requests/${id}/offers`,{method:'POST',body:JSON.stringify({message:$('#o-msg').value,price:$('#o-price').value,availability:$('#o-avail').value})});
+    openRequest(id);loadRequests();
+  }catch(e){$('#o-err').textContent=e.message}
+}
+async function chooseOffer(rid,oid){
+  const d=await api(`/api/requests/${rid}/choose`,{method:'POST',body:JSON.stringify({offerId:oid})});
+  loadRequests();openChat(d.conversationId);
+}
+async function completeReq(id){await api(`/api/requests/${id}/complete`,{method:'POST',body:'{}'});loadRequests();rateDlg(id)}
+function rateDlg(id){
+  let stars=5;
+  openDlg(`<h3>איך הייתה החוויה?</h3>
+  <div style="font-size:38px;letter-spacing:6px;cursor:pointer" id="stars">${'★★★★★'}</div>
+  <label>חוות דעת</label><textarea id="r-review" rows="3"></textarea>
+  <div class="err" id="r-err"></div>
+  <div class="row" style="margin-top:14px"><button class="btn primary" onclick="sendRate('${id}')">שליחת דירוג</button>
+  <button class="btn" style="color:var(--ink)" onclick="closeDlg()">דילוג</button></div>`);
+  const el=$('#stars');
+  el.onclick=e=>{const rect=el.getBoundingClientRect();stars=Math.min(5,Math.max(1,Math.ceil((rect.right-e.clientX)/rect.width*5)));
+    el.textContent='★★★★★'.slice(0,stars)+'☆☆☆☆☆'.slice(0,5-stars);window._stars=stars};
+  window._stars=5;
+}
+async function sendRate(id){
+  try{await api(`/api/requests/${id}/rate`,{method:'POST',body:JSON.stringify({stars:window._stars||5,review:$('#r-review').value})});
+    closeDlg();loadHelpers();
+  }catch(e){$('#r-err').textContent=e.message}
+}
+async function editReq(id){
+  const r=await api('/api/requests/'+id);
+  openDlg(`<h3>עריכת בקשה</h3><label>כותרת</label><input id="e-title" value="${esc(r.title)}">
+  <label>תיאור</label><textarea id="e-desc" rows="4">${esc(r.description)}</textarea>
+  <label>עיר / אזור</label><input id="e-city" value="${esc(r.city)}">
+  <label>מועד</label><input id="e-date" type="date" value="${esc(r.neededDate)}">
+  <label>תקציב</label><input id="e-budget" value="${esc(r.budget)}">
+  <div class="row" style="margin-top:14px"><button class="btn primary" onclick="saveReq('${id}')">שמירה</button></div>`);
+}
+async function saveReq(id){
+  await api('/api/requests/'+id,{method:'PUT',body:JSON.stringify({title:$('#e-title').value,description:$('#e-desc').value,
+    city:$('#e-city').value,neededDate:$('#e-date').value,budget:$('#e-budget').value})});
+  closeDlg();loadRequests();
+}
+async function delReq(id){ if(confirm('למחוק את הבקשה?')){await api('/api/requests/'+id,{method:'DELETE'});closeDlg();loadRequests()} }
+function reportDlg(type,id){
+  needAuth(()=>openDlg(`<h3>דיווח</h3><label>מה הבעיה?</label><textarea id="rep" rows="3"></textarea>
+  <div class="row" style="margin-top:14px"><button class="btn primary" onclick="sendReport('${type}','${id}')">שליחת דיווח</button></div>`));
+}
+async function sendReport(type,id){
+  await api('/api/report',{method:'POST',body:JSON.stringify({targetType:type,targetId:id,reason:$('#rep').value})});
+  openDlg('<h3>תודה 🙏</h3><p>הדיווח התקבל וייבדק.</p><button class="btn primary" onclick="closeDlg()">סגירה</button>');
+}
+
+async function loadHelpers(){
+  const rows=await api('/api/helpers');
+  $('#helpersGrid').innerHTML=rows.length?rows.map(u=>`<div class="card">
+    <div class="row"><div class="avatar">${esc((u.name||'?')[0])}</div>
+    <div><b>${esc(u.name)}</b><br><small>📍 ${esc(u.city||'לא צוין')} · ${starsTxt(u)}</small></div></div>
+    <p>${esc(u.skills||'מוכן לעזור במה שצריך')}</p>
+    <p><small>${u.completed} משימות שהושלמו ${u.availability?'· 🕐 '+esc(u.availability):''}</small></p>
+    ${me&&me.id!==u.id?`<button class="btn" style="color:var(--ink)" onclick="blockUser('${u.id}')">חסימה</button>`:''}
+    </div>`).join('')
+    :`<div class="empty" style="grid-column:1/-1">עדיין אין עוזרים רשומים 🌱<br><br>
+      <button class="btn primary big" onclick="joinHelpers()">היו הראשונים במעגל</button></div>`;
+}
+async function blockUser(id){ if(confirm('לחסום את המשתמש?')){await api('/api/block',{method:'POST',body:JSON.stringify({userId:id})});loadHelpers()} }
+
+async function showMine(tab='requests'){
+  $('#mine').style.display='block';go('mine');
+  const d=await api('/api/my');
+  const tabs=[['requests','הבקשות שלי'],['received','הצעות שקיבלתי'],['sent','הצעות ששלחתי']];
+  $('#myTabs').innerHTML=tabs.map(([k,t])=>`<button class="${tab===k?'on':''}" onclick="showMine('${k}')">${t}</button>`).join('');
+  if(tab==='requests') $('#myBody').innerHTML=d.requests.length?'<div class="grid">'+d.requests.map(reqCard).join('')+'</div>'
+    :'<div class="empty">עדיין לא פרסמתם בקשה</div>';
+  else{
+    const rows=tab==='received'?d.offersReceived:d.offersSent;
+    $('#myBody').innerHTML=rows.length?rows.map(o=>`<div class="card" style="margin-bottom:12px">
+      <b>${esc(o.requestTitle)}</b> · <span class="tag">${o.status==='chosen'?'נבחרה':o.status==='rejected'?'לא נבחרה':'ממתינה'}</span>
+      <p>${esc(o.message)} ${o.price?'· 💰 '+esc(o.price):''} ${o.availability?'· 🕐 '+esc(o.availability):''}</p>
+      <p><small>מאת ${esc(o.user?o.user.name:'')}</small></p>
+      <button class="btn primary" onclick="openRequest('${o.requestId}')">פתיחת הבקשה</button></div>`).join('')
+      :'<div class="empty">אין הצעות כאן עדיין</div>';
+  }
+}
+async function showChats(){
+  const rows=await api('/api/conversations');
+  openDlg('<h3>הודעות</h3>'+(rows.length?rows.map(c=>`<div class="card" style="margin-bottom:10px;cursor:pointer" onclick="openChat('${c.id}')">
+    <b>${esc(c.other?c.other.name:'')}</b> · ${esc(c.requestTitle)} ${c.unread?`<span class="tag">${c.unread} חדשות</span>`:''}
+    <p>${esc(c.lastMessage?c.lastMessage.text:'אין הודעות עדיין')}</p></div>`).join('')
+    :'<p>אין שיחות עדיין. שיחה נפתחת כשבוחרים הצעה.</p>')+
+    '<button class="btn" style="color:var(--ink)" onclick="closeDlg()">סגירה</button>');
+}
+async function openChat(id){
+  const msgs=await api(`/api/conversations/${id}/messages`);
+  openDlg(`<h3>צ'אט</h3><div class="chatbox" id="chatbox">
+    ${msgs.map(m=>`<div class="msg ${m.mine?'mine':''}">${esc(m.text)}<small>${new Date(m.createdAt).toLocaleString('he-IL')}${m.mine&&m.readAt?' · נקרא':''}</small></div>`).join('')||'<p>כתבו את ההודעה הראשונה 👋</p>'}
+    </div>
+    <div class="row" style="margin-top:12px"><input id="chat-in" placeholder="הודעה…" onkeydown="if(event.key==='Enter')sendMsg('${id}')">
+    <button class="btn primary" onclick="sendMsg('${id}')">שליחה</button></div>`);
+  const b=$('#chatbox');b.scrollTop=b.scrollHeight;
+}
+async function sendMsg(id){
+  const t=$('#chat-in').value.trim();if(!t)return;
+  await api(`/api/conversations/${id}/messages`,{method:'POST',body:JSON.stringify({text:t})});
+  openChat(id);
+}
+async function showAdmin(){
+  $('#admin').style.display='block';go('admin');
+  const [ov,users,reports,reqs]=await Promise.all([api('/api/admin/overview'),api('/api/admin/users'),
+    api('/api/admin/reports'),api('/api/admin/requests')]);
+  $('#adminBody').innerHTML=`
+   <div class="grid">
+     <div class="card"><h3>${ov.users}</h3><p>משתמשים</p></div>
+     <div class="card"><h3>${ov.requests}</h3><p>בקשות</p></div>
+     <div class="card"><h3>${ov.offers}</h3><p>הצעות</p></div>
+     <div class="card"><h3>${ov.openReports}</h3><p>דיווחים פתוחים</p></div>
+   </div>
+   <h3 style="margin-top:30px">משתמשים</h3>
+   ${users.map(u=>`<div class="card" style="margin-bottom:10px"><b>${esc(u.name)}</b> · ${esc(u.email)} ${u.isAdmin?'· מנהל':''} ${u.isBlocked?'· חסום':''}
+     <div class="row" style="margin-top:8px">
+     <button class="btn" style="color:var(--ink)" onclick="adminBlock('${u.id}',${u.isBlocked?0:1})">${u.isBlocked?'ביטול חסימה':'חסימה'}</button>
+     <button class="btn" style="color:var(--ink)" onclick="adminFlag('${u.id}',${u.isAdmin?0:1})">${u.isAdmin?'הסרת ניהול':'הפיכה למנהל'}</button></div></div>`).join('')}
+   <h3 style="margin-top:30px">דיווחים</h3>
+   ${reports.length?reports.map(r=>`<div class="card" style="margin-bottom:10px"><b>${esc(r.target_type)}</b> · ${esc(r.reason)}
+     <p><small>מאת ${esc(r.reporter_name)} · ${r.status}</small></p>
+     ${r.status==='open'?`<button class="btn" style="color:var(--ink)" onclick="closeReport('${r.id}')">סגירת דיווח</button>`:''}</div>`).join(''):'<p>אין דיווחים</p>'}
+   <h3 style="margin-top:30px">בקשות</h3><div class="grid">${reqs.map(reqCard).join('')}</div>`;
+}
+async function adminBlock(id,v){await api(`/api/admin/users/${id}/block`,{method:'POST',body:JSON.stringify({blocked:!!v})});showAdmin()}
+async function adminFlag(id,v){await api(`/api/admin/users/${id}/admin`,{method:'POST',body:JSON.stringify({admin:!!v})});showAdmin()}
+async function closeReport(id){await api(`/api/admin/reports/${id}/close`,{method:'POST',body:'{}'});showAdmin()}
+
+/* רקע רשת אנשים זוהרת + גלילה קולנועית */
+(function(){
+  const c=$('#net'),x=c.getContext('2d');let W,H,pts=[];
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){W=c.width=c.offsetWidth;H=c.height=c.offsetHeight;
+    pts=Array.from({length:Math.min(70,W/14)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:1.6+Math.random()*2.4}));}
+  size();addEventListener('resize',size);
+  function draw(){
+    x.clearRect(0,0,W,H);
+    for(const p of pts){p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;}
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+      const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<150){x.strokeStyle=`rgba(246,196,83,${(1-d/150)*.45})`;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}
+    for(const p of pts){x.fillStyle='#f6c453';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();}
+    if(!reduced)requestAnimationFrame(draw);
+  }
+  draw();
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.18});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+})();
+
+(async function init(){
+  cats=await api('/api/categories');
+  $('#cats').innerHTML=cats.map(c=>`<div class="card reveal in" style="cursor:pointer" onclick="startRequest('${c.id}')">
+    <div class="cat">${c.icon}</div><h3>${esc(c.name)}</h3><p>פרסמו בקשה או עזרו לאחרים</p></div>`).join('');
+  $('#f-cat').innerHTML='<option value="">כל הקטגוריות</option>'+cats.map(c=>`<option value="${c.id}">${c.icon} ${esc(c.name)}</option>`).join('');
+  if(token){try{me=await api('/api/me')}catch{token='';localStorage.removeItem('my_token')}}
+  renderNav();loadRequests();loadHelpers();
+})();
+</script>
+</body>
+</html>
