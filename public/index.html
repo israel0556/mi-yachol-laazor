@@ -203,7 +203,7 @@ function updateWaFloat(){const el=$('#waFloat');if(!el)return;
  if(!phone){el.classList.remove('on');el.removeAttribute('href');return}
  el.href=`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
  $('#waFloatLabel').textContent=label;el.classList.add('on')}
-function setDetailWa(u,msg){detailWa=(me&&u&&u.phone&&me.id!==u.id)?{phone:u.phone,msg:msg||''}:null;updateWaFloat()}
+function setDetailWa(u,msg){detailWa=(me&&u&&u.phone)?{phone:u.phone,msg:msg||''}:null;updateWaFloat()}
 async function loadSiteInfo(){try{const site=await api('/api/site');siteAdminPhone=site.adminPhone||'';siteAdminName=site.adminName||''}catch{}updateWaFloat()}
 function goCompletePhone(){closeModal();go('my');setTimeout(()=>{const b=document.getElementById('profileTabBtn');if(b)myTab(b,'profile')},350)}
 /* תיבת יצירת קשר בולטת בפרטים: טלפון + וואטסאפ + חיוג, או הסבר למה אין */
@@ -215,8 +215,11 @@ function contactBox(u,msg,title){
   <button class="btn wa small" onclick="openAuth('login')">התחברות כדי לראות טלפון ולשלוח הודעה</button>`);
  if(me.id===u.id){
    const own=me.phone||u.phone;
-   return box(own?`<div style="font-size:1.25rem;font-weight:950" dir="ltr">${esc(fmtPhone(own))}</div>
-    <p class="small muted">זה המספר שלך — ככה אנשים מחוברים רואים אותו ויוצרים איתך קשר.</p>`
+   return box(own?`<div style="font-size:1.35rem;font-weight:950;letter-spacing:.5px" dir="ltr">${esc(fmtPhone(own))}</div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
+    <a class="btn wa contact-wa" target="_blank" rel="noopener" href="https://wa.me/${esc(own)}?text=${encodeURIComponent(msg||'')}">💬 שלח הודעה בוואטסאפ</a>
+    <a class="btn ghost" style="flex:1;min-width:130px;text-align:center" href="tel:+${esc(own)}">📞 חיוג</a></div>
+    <p class="small muted" style="margin-top:8px">זה המספר שלך — ככה אנשים מחוברים רואים אותו ויוצרים איתך קשר.</p>`
    :`<p class="small muted" style="margin-bottom:10px">עוד לא השלמת טלפון, אז אנשים לא יכולים ליצור איתך קשר בוואטסאפ.</p>
     <button class="btn wa small" onclick="goCompletePhone()">השלמת טלפון עכשיו</button>`)}
  if(!u.phone)return box(`<p class="small muted">📱 ${esc(u.name)} עוד לא השלים מספר טלפון, אז אי אפשר לשלוח לו הודעת וואטסאפ כרגע.</p>`);
