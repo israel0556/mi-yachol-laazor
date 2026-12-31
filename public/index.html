@@ -293,9 +293,9 @@ async function viewHome(){
  try{const rs=await api('/api/requests?status=open');
   const el=$('#homeReqs');if(el)el.innerHTML=rs.length?`<div class="grid cards">${rs.slice(0,6).map(reqCard).join('')}</div>`
    :`<div class="empty"><div class="big">🌱</div>עוד אין בקשות פתוחות — היו הראשונים לפרסם!<br><br><button class="btn" onclick="needHelp()">פרסום בקשת עזרה</button></div>`}catch{}
- try{const hs=await api('/api/helpers');
+ try{const hs=(await api('/api/helpers')).filter(h=>!h.isAdmin);
   const el=$('#homeHelpers');if(el)el.innerHTML=hs.length?`<div class="grid cards">${hs.slice(0,6).map(helperCard).join('')}</div>`
-   :`<div class="empty"><div class="big">🤝</div>מעגל העוזרים מתחיל עכשיו — הצטרפו ראשונים!<br><br><button class="btn" onclick="wantHelp()">אני רוצה לעזור</button></div>`}catch{}
+   :`<div class="empty"><div class="big">🤝</div>עוד אין עוזרים — היו הראשונים להציע עזרה<br><br><button class="btn" onclick="wantHelp()">אני רוצה לעזור</button></div>`}catch{}
 }
 function needHelp(){if(me)startPublish();else{pendingRole='seeker';openAuth('register')}}
 function wantHelp(){if(me)go('requests');else{pendingRole='helper';openAuth('register')}}
@@ -324,9 +324,9 @@ async function loadRequests(){
 async function viewHelpers(){
  $('#app').innerHTML=`<div class="page"><div class="kicker">🤝 מעגל העוזרים</div><h2>אנשים שיכולים לעזור</h2>
  <p class="sub">בכסף, בהתנדבות, או גם וגם — כל אחד והדרך שלו לתת.</p><div id="helpList"><div class="empty">טוען…</div></div></div>`;
- try{const hs=await api('/api/helpers');
+ try{const hs=(await api('/api/helpers')).filter(h=>!h.isAdmin);
   $('#helpList').innerHTML=hs.length?`<div class="grid cards">${hs.map(helperCard).join('')}</div>`
-  :`<div class="empty"><div class="big">🤝</div>עוד אין עוזרים רשומים — היו הראשונים!<br><br><button class="btn" onclick="wantHelp()">אני רוצה לעזור</button></div>`;
+  :`<div class="empty"><div class="big">🤝</div>עוד אין עוזרים — היו הראשונים להציע עזרה<br><br><button class="btn" onclick="wantHelp()">אני רוצה לעזור</button></div>`;
  }catch(e){$('#helpList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
 }
 function openModal(html){$('#sheet').innerHTML=`<button class="x" onclick="closeModal()">✕</button>`+html;$('#modal').classList.add('on')}
