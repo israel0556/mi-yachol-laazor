@@ -164,7 +164,14 @@ footer.layer{margin-top:-38px;background:#070b18;border-radius:38px 38px 0 0;box
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=localStorage.getItem('my_token')||'',me=null,cats=[],view='home',unread=0,pendingRole='';
-async function api(path,opts={}){const r=await fetch(path,{headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...opts,body:opts.body?JSON.stringify(opts.body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'משהו השתבש, נסו שוב');return d}
+/* פתיחת ניהול: טוקן קצר (שעה) שמתקבל מהשרת רק למנהל אחרי הזנת סיסמת החשבון */
+let adminToken='',adminExp=0;
+try{const a=JSON.parse(sessionStorage.getItem('my_admin')||'null');if(a&&a.exp>Date.now()){adminToken=a.token;adminExp=a.exp}}catch{}
+function setAdminToken(t,exp){adminToken=t||'';adminExp=exp||0;
+ if(adminToken)sessionStorage.setItem('my_admin',JSON.stringify({token:adminToken,exp:adminExp}));
+ else sessionStorage.removeItem('my_admin')}
+function adminUnlocked(){return !!(adminToken&&adminExp>Date.now())}
+async function api(path,opts={}){const r=await fetch(path,{headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(adminUnlocked()?{'X-Admin-Token':adminToken}:{})},...opts,body:opts.body?JSON.stringify(opts.body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||'משהו השתבש, נסו שוב');e.status=r.status;e.locked=!!d.locked;throw e}return d}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),3400)}
 const ROLE={seeker:'🙋 צריך עזרה',helper:'🤝 רוצה לעזור',both:'💫 צריך וגם עוזר'};
 function payChip(u){
@@ -232,9 +239,9 @@ function reqCard(r){return `<article class="card">
 ${waBtn(r.owner,`שלום ${r.owner?r.owner.name:''}, ראיתי את בקשת העזרה שלך ״${r.title}״ באתר ״מי יכול לעזור לי״ ואשמח לעזור.`,'וואטסאפ','flex:1')}</div></article>`}
 function renderNav(){updateWaFloat();
  const items=[['home','🏠','בית'],['requests','📋','בקשות'],['helpers','🤝','עוזרים']];
- if(me){items.push(['my','⭐','האזור שלי'],['messages','💬','הודעות'+(unread?` <span class="badge">${unread}</span>`:'')]);
-  if(me.isAdmin)items.push(['admin','🛡️','ניהול'])}
- $('#topnav').innerHTML=items.map(([v,ic,t])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${t}</button>`).join('');
+ if(me)items.push(['my','⭐','האזור שלי'],['messages','💬','הודעות'+(unread?` <span class="badge">${unread}</span>`:'')]);
+ items.push(['admin','🔐','ניהול']); /* ניהול נראה לכולם, אבל נעול — נפתח רק למנהל עם סיסמה */
+ $('#topnav').innerHTML=items.map(([v,ic,t])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${v==='admin'?'🔐 ':''}${t}</button>`).join('');
  $('#bottomnav').innerHTML=items.map(([v,ic,t])=>`<button class="${view===v?'on':''}" onclick="go('${v}')"><span class="ic">${ic}</span>${t.replace(/<[^>]+>/g,'')}</button>`).join('');
  $('#hactions').innerHTML=me
   ?`<button class="btn small" onclick="startPublish()">+ בקשת עזרה</button><div class="avatar" title="${esc(me.name)}" onclick="go('my')">${esc((me.name||'?')[0])}</div>`
@@ -402,17 +409,17 @@ async function doRegister(){
  try{const d=await api('/api/auth/register',{method:'POST',body:{name:$('#aName').value,email:$('#aEmail').value,
   password:$('#aPass').value,phone:$('#aPhone').value,city:$('#aCity').value,role:optVal('role'),payMode:optVal('pay'),
   priceAmount:$('#fAmount')?$('#fAmount').value:'',priceUnit:$('#fUnit')?$('#fUnit').value:''}});
-  token=d.token;localStorage.setItem('my_token',token);me=d.user;closeModal();await refreshMe();renderNav();
+  token=d.token;localStorage.setItem('my_token',token);me=d.user;setAdminToken('');closeModal();await refreshMe();renderNav();
   toast('ברוכים הבאים למעגל 💛');go(me.role==='helper'?'requests':'home');
  }catch(e){authError(e)}
 }
 async function doLogin(){
  try{const d=await api('/api/auth/login',{method:'POST',body:{email:$('#aEmail').value,password:$('#aPass').value}});
-  token=d.token;localStorage.setItem('my_token',token);me=d.user;closeModal();await refreshMe();renderNav();
+  token=d.token;localStorage.setItem('my_token',token);me=d.user;setAdminToken('');closeModal();await refreshMe();renderNav();
   toast('שלום '+me.name+' 👋');go('my');
  }catch(e){authError(e)}
 }
-function logout(){token='';me=null;unread=0;localStorage.removeItem('my_token');renderNav();go('home');toast('התנתקתם, להתראות 👋')}
+function logout(){token='';me=null;unread=0;setAdminToken('');localStorage.removeItem('my_token');renderNav();go('home');toast('התנתקתם, להתראות 👋')}
 let wiz={step:1,categoryId:'',payMode:'paid'};
 function startPublish(){if(!me){pendingRole='seeker';openAuth('register');return}
  wiz={step:1,categoryId:'',payMode:'paid',title:'',description:'',city:me.city||'',neededDate:'',budget:'',image:null};wizStep()}
@@ -606,9 +613,33 @@ async function loadChat(id){
 }
 async function sendChat(id){const t=$('#chatInput').value.trim();if(!t)return;$('#chatInput').value='';
  try{await api(`/api/conversations/${id}/messages`,{method:'POST',body:{text:t}});loadChat(id)}catch(e){toast(e.message)}}
+function adminLockedScreen(){
+ $('#app').innerHTML=`<div class="page"><div class="card" style="max-width:520px;margin:40px auto;text-align:center;padding:38px 28px">
+ <div style="font-size:3.4rem">🔐</div><h2 style="margin:10px 0">גישה למנהל המערכת בלבד</h2>
+ <p class="muted">אזור הניהול נעול בסיסמה ופתוח רק למנהל האתר.<br>ההרשמה לאתר פתוחה לכל אחד — אפשר לפרסם בקשות עזרה ולהציע עזרה בלי גישת ניהול.</p>
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+ ${me?'':'<button class="btn" onclick="openAuth(\'login\')">כניסה</button><button class="btn ghost" onclick="openAuth(\'register\')">הרשמה</button>'}
+ <button class="btn ghost" onclick="go('home')">חזרה לדף הבית</button></div></div></div>`}
+function adminUnlockScreen(msg){
+ $('#app').innerHTML=`<div class="page"><div class="card" style="max-width:520px;margin:40px auto;text-align:center;padding:38px 28px">
+ <div style="font-size:3.4rem">🔐</div><h2 style="margin:10px 0">פתיחת ניהול</h2>
+ <p class="muted">שלום ${esc(me.name)}, כדי לפתוח את פאנל הניהול הזן שוב את סיסמת החשבון שלך. הפתיחה תקפה לשעה.</p>
+ <form onsubmit="unlockAdmin(event)" style="margin-top:18px">
+ <input id="adminPass" type="password" autocomplete="current-password" placeholder="סיסמת החשבון" style="text-align:center" required>
+ <div id="adminUnlockErr" class="small" style="color:#ff9e9e;min-height:1.4em;margin:8px 0">${esc(msg||'')}</div>
+ <button class="btn" style="width:100%">🔓 פתיחת הניהול</button></form></div></div>`;
+ setTimeout(()=>{const i=$('#adminPass');if(i)i.focus()},60)}
+async function unlockAdmin(ev){ev.preventDefault();
+ try{const d=await api('/api/admin/unlock',{method:'POST',body:{password:$('#adminPass').value}});
+  setAdminToken(d.adminToken,d.exp);toast('הניהול נפתח 🔓');viewAdmin()}
+ catch(e){const el=$('#adminUnlockErr');if(el)el.textContent=e.message;const i=$('#adminPass');if(i){i.value='';i.focus()}}}
+function lockAdmin(){setAdminToken('');toast('הניהול ננעל 🔐');viewAdmin()}
 async function viewAdmin(){
- if(!me||!me.isAdmin){go('home');return}
- $('#app').innerHTML=`<div class="page"><div class="kicker">🛡️ פאנל ניהול</div><h2>ניהול האתר</h2>
+ if(!me||!me.isAdmin){adminLockedScreen();return}
+ if(!adminUnlocked()){adminUnlockScreen();return}
+ $('#app').innerHTML=`<div class="page"><div class="kicker">🛡️ פאנל ניהול</div>
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+ <h2 style="margin:0">ניהול האתר</h2><button class="btn ghost small" onclick="lockAdmin()">🔐 נעילת ניהול</button></div>
  <div id="adminBody"><div class="empty">טוען…</div></div></div>`;
  try{const [ov,users,reports,reqs,site]=await Promise.all([api('/api/admin/overview'),api('/api/admin/users'),api('/api/admin/reports'),api('/api/admin/requests'),api('/api/site').catch(()=>({adminMessage:''}))]);
   $('#adminBody').innerHTML=`
@@ -634,12 +665,14 @@ async function viewAdmin(){
    ${r.status==='open'?`<button class="btn ghost small" onclick="adminCloseReport('${r.id}')">סגירה</button>`:''}</div>`).join(''):'<p class="muted">אין דיווחים 🎉</p>'}
   <h3 style="margin:26px 0 8px">בקשות</h3>
   ${reqs.length?`<div class="grid cards">${reqs.map(reqCard).join('')}</div>`:'<p class="muted">אין בקשות עדיין</p>'}`;
- }catch(e){$('#adminBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
+ }catch(e){if(e.locked){setAdminToken('');adminUnlockScreen(e.message)}
+  else $('#adminBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
 }
-async function saveAdminMsg(){try{await api('/api/admin/message',{method:'PUT',body:{text:$('#adminMsgInput').value}});toast('ההודעה נשמרה ותופיע בדף הבית 💛')}catch(e){toast(e.message)}}
-async function adminBlock(id,b){try{await api(`/api/admin/users/${id}/block`,{method:'POST',body:{blocked:!!b}});viewAdmin()}catch(e){toast(e.message)}}
-async function adminMake(id,a){try{await api(`/api/admin/users/${id}/admin`,{method:'POST',body:{admin:!!a}});viewAdmin()}catch(e){toast(e.message)}}
-async function adminCloseReport(id){try{await api(`/api/admin/reports/${id}/close`,{method:'POST'});viewAdmin()}catch(e){toast(e.message)}}
+function adminErr(e){toast(e.message);if(e.locked){setAdminToken('');viewAdmin()}}
+async function saveAdminMsg(){try{await api('/api/admin/message',{method:'PUT',body:{text:$('#adminMsgInput').value}});toast('ההודעה נשמרה ותופיע בדף הבית 💛')}catch(e){adminErr(e)}}
+async function adminBlock(id,b){try{await api(`/api/admin/users/${id}/block`,{method:'POST',body:{blocked:!!b}});viewAdmin()}catch(e){adminErr(e)}}
+async function adminMake(id,a){try{await api(`/api/admin/users/${id}/admin`,{method:'POST',body:{admin:!!a}});viewAdmin()}catch(e){adminErr(e)}}
+async function adminCloseReport(id){try{await api(`/api/admin/reports/${id}/close`,{method:'POST'});viewAdmin()}catch(e){adminErr(e)}}
 (async()=>{try{cats=await api('/api/categories')}catch{cats=[]}
  await refreshMe();await loadSiteInfo();renderNav();go('home')})();
 </script>
