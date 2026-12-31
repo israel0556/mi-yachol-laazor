@@ -706,14 +706,18 @@ async function viewAdmin(){
   ${users.map(u=>`<div class="rowline" style="cursor:default"><div class="avatar">${esc((u.name||'?')[0])}</div>
    <div style="flex:1"><b>${esc(u.name)}</b> ${u.isAdmin?'<span class="chip money">מנהל</span>':''} ${u.isBlocked?'<span class="chip vol">חסום</span>':''}
    <div class="small muted">${esc(u.email||'')} · ${esc(u.city||'')} ${u.role?'· '+(ROLE[u.role]||''):''}${u.phone?' · 📱 '+esc(u.phone):' · בלי טלפון'}</div>
-   <div class="chips" style="margin-top:4px">${payChip(u)}</div></div>
+   <div class="chips" style="margin-top:4px">${payChip(u)}${(u.role==='helper'||u.role==='both'||!u.role)?(u.showInHelpers?'<span class="chip">🤝 מופיע בעוזרים</span>':'<span class="chip vol">🙈 לא מופיע בעוזרים</span>'):''}</div></div>
    ${waBtn(u,`שלום ${u.name}, מדבר איתך מנהל האתר ״מי יכול לעזור לי״.`)}
    <select onchange="adminRole('${u.id}',this.value)" title="תפקיד" style="width:auto;padding:8px 10px">
     <option value="seeker" ${u.role==='seeker'?'selected':''}>🙋 נעזר</option>
     <option value="helper" ${u.role==='helper'?'selected':''}>🤝 עוזר</option>
     <option value="both" ${u.role==='both'||!u.role?'selected':''}>💫 שניהם</option></select>
    <button class="btn ghost small" onclick="adminBlock('${u.id}',${u.isBlocked?0:1})">${u.isBlocked?'שחרור':'חסימה'}</button>
-   <button class="btn ghost small" onclick="adminMake('${u.id}',${u.isAdmin?0:1})">${u.isAdmin?'הסרת ניהול':'הפיכה למנהל'}</button></div>`).join('')}
+   <button class="btn ghost small" onclick="adminMake('${u.id}',${u.isAdmin?0:1})">${u.isAdmin?'הסרת ניהול':'הפיכה למנהל'}</button>
+   ${(u.role==='helper'||u.role==='both'||!u.role)?(u.showInHelpers
+     ?`<button class="btn ghost small" onclick="adminShowHelper('${u.id}',0,this.dataset.name)" data-name="${esc(u.name)}">🙈 הסר מהעוזרים</button>`
+     :`<button class="btn ghost small" onclick="adminShowHelper('${u.id}',1,this.dataset.name)" data-name="${esc(u.name)}">🤝 הצג בעוזרים</button>`):''}
+   ${u.isAdmin?'':`<button class="btn ghost small" style="color:#ff9e9e;border-color:rgba(255,120,120,.55)" onclick="adminDeleteUser('${u.id}',this.dataset.name)" data-name="${esc(u.name)}">🗑️ מחיקה</button>`}</div>`).join('')}
   <h3 style="margin:26px 0 8px">דיווחים</h3>
   ${reports.length?reports.map(r=>`<div class="rowline" style="cursor:default"><div style="flex:1">
    <b>${esc(r.target_type)}</b> · ${esc(r.reason||'')}<div class="small muted">מאת ${esc(r.reporter_name||'')} · ${esc(r.status)}</div></div>
@@ -735,6 +739,15 @@ async function adminAddHelper(){
 }
 async function adminRole(id,role){try{await api(`/api/admin/users/${id}/role`,{method:'POST',body:{role}});
  toast(role==='seeker'?'המשתמש סומן כנעזר 🙋':'המשתמש סומן כעוזר ומופיע בעוזרים 🤝');viewAdmin()}catch(e){adminErr(e)}}
+async function adminShowHelper(id,show,name){
+ if(!show&&!confirm('להסיר את '+name+' מרשימת ״אנשים שעוזרים״?\nהחשבון לא נמחק — רק ההצגה בעוזרים נכבית.'))return;
+ try{await api(`/api/admin/users/${id}/show`,{method:'POST',body:{show:!!show}});
+  toast(show?name+' מוצג עכשיו באנשים שעוזרים 🤝':name+' הוסר מהעוזרים 🙈');viewAdmin()}catch(e){adminErr(e)}}
+async function adminDeleteUser(id,name){
+ if(!confirm('🗑️ למחוק את '+name+' לגמרי מהאתר?\n\nזה מוחק את החשבון/הפרופיל וכל הנתונים שלו: בקשות, הצעות, שיחות, הודעות ודירוגים.\nאי אפשר לשחזר אחר כך!'))return;
+ if(!confirm('בטוח? המחיקה של '+name+' היא סופית.'))return;
+ try{await api(`/api/admin/users/${id}`,{method:'DELETE'});
+  toast(name+' נמחק מהאתר 🗑️');viewAdmin()}catch(e){adminErr(e)}}
 async function adminBlock(id,b){try{await api(`/api/admin/users/${id}/block`,{method:'POST',body:{blocked:!!b}});viewAdmin()}catch(e){adminErr(e)}}
 async function adminMake(id,a){try{await api(`/api/admin/users/${id}/admin`,{method:'POST',body:{admin:!!a}});viewAdmin()}catch(e){adminErr(e)}}
 async function adminCloseReport(id){try{await api(`/api/admin/reports/${id}/close`,{method:'POST'});viewAdmin()}catch(e){adminErr(e)}}
