@@ -210,6 +210,66 @@ footer.layer{margin-top:-190px;padding-top:66px;background:#070b18;border-radius
 @media(min-width:821px){.wa-float{bottom:26px;inset-inline-end:26px}}
 .contact-wa{flex:1.4;min-width:200px;padding:16px 22px!important;font-size:1.12rem!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+/* ===== מחשב וטאבלט: אותו עיצוב כמו בנייד, מאוזן למסך רחב ===== */
+@media(min-width:821px){
+ header{height:68px}
+ .hbar{width:min(1260px,95vw);gap:12px}
+ .scene .inner,section.block .inner{width:min(1220px,92vw)}
+ /* פתיחה רובוטית מלאה, ממורכזת, בלי ריק למעלה */
+ .layer.first{min-height:100svh}
+ .layer.first .bgimg{background-position:center 28%;filter:saturate(1.25) brightness(1.06)}
+ .layer.first .veil{background:radial-gradient(ellipse 72% 62% at 50% 42%,rgba(7,11,24,.34),rgba(7,11,24,.1) 58%,rgba(7,11,24,.55)),linear-gradient(180deg,rgba(7,11,24,.5),rgba(7,11,24,.08) 38%,rgba(7,11,24,.9))}
+ .layer.first .inner{padding-top:96px}
+ .hero-open{max-width:860px}
+ .hero-open .heart{font-size:4.8rem}
+ .hero-open h1{font-size:clamp(3rem,5.2vw,4.7rem)!important}
+ .hero-open .lead{margin-inline:auto;font-size:1.42rem}
+ .hero-open .cta-row{flex-direction:column;align-items:center;gap:16px}
+ .hero-open .cta-row .btn{width:min(480px,88vw);padding:20px 40px;font-size:1.26rem}
+ /* חפיפת חצי שכבה ויותר, כותרות קרובות לקצה */
+ .layer{margin-top:-190px}
+ .layer.first{margin-top:0}
+ .layer .inner{padding-top:54px}
+ section.block.layer{padding-bottom:238px}
+ .scene.layer .inner{padding-bottom:248px}
+ footer.layer{margin-top:-190px;padding-top:62px}
+ /* שלבי 1-2-3 חופפים בשורה */
+ .steps{grid-template-columns:repeat(3,1fr);padding-inline:9px}
+ .step{min-height:100%}
+ /* גרידים רחבים */
+ .grid.cats{grid-template-columns:repeat(6,1fr)}
+ .grid.cards{grid-template-columns:repeat(3,1fr)}
+ .grid.cards .card:nth-child(even){transform:translateY(20px)}
+}
+/* טאבלט */
+@media(min-width:821px) and (max-width:1180px){
+ .logo small{display:none}
+ .logo{font-size:1.02rem}.logo-mark{width:36px;height:36px}
+ nav.main{gap:1px}
+ nav.main button{font-size:.88rem;padding:7px 8px}
+ .how-btn{padding:7px 10px;font-size:.86rem}
+ .hactions{gap:6px}.hactions .btn{padding:7px 12px;font-size:.88rem;white-space:nowrap}
+ .hero-open{max-width:760px}
+ .hero-open .heart{font-size:4.2rem}
+ .hero-open h1{font-size:clamp(2.7rem,6vw,3.9rem)!important}
+ .hero-open .cta-row .btn{width:min(440px,86vw);padding:18px 34px;font-size:1.18rem}
+ .layer{margin-top:-160px;border-radius:34px 34px 0 0}
+ .layer.first{margin-top:0;border-radius:0}
+ .layer .inner{padding-top:50px}
+ .layer.first .inner{padding-top:90px}
+ section.block.layer{padding-bottom:208px}
+ .scene.layer .inner{padding-bottom:218px}
+ footer.layer{margin-top:-160px;padding-top:58px;border-radius:34px 34px 0 0}
+ .grid.cats{grid-template-columns:repeat(4,1fr)}
+ .grid.cards{grid-template-columns:repeat(2,1fr)}
+ .step:nth-child(2){margin-top:36px}
+ .step:nth-child(3){margin-top:72px}
+}
+/* מחשב רחב */
+@media(min-width:1181px){
+ .scene .inner,section.block .inner{width:min(1240px,90vw)}
+ h2{font-size:3.4rem}
+}
 </style>
 </head>
 <body>
