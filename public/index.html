@@ -105,12 +105,13 @@ footer{padding:60px 0 40px;text-align:center;color:var(--muted);border-top:1px s
 /* ===== Overlapping Layered Design ===== */
 .layer{position:relative;border-radius:38px 38px 0 0;box-shadow:0 -30px 72px rgba(0,0,0,.65),0 -2px 0 rgba(255,205,120,.2);margin-top:-190px}
 .layer.first{margin-top:0;border-radius:0;box-shadow:none;position:sticky;top:0;min-height:100svh;align-items:flex-start}
-.layer.first .veil{background:linear-gradient(180deg,rgba(7,11,24,.38),rgba(7,11,24,.18) 38%,rgba(7,11,24,.88))}
-.layer.first .bgimg{inset:0;filter:saturate(1.15)}
-.hero-card{position:relative;max-width:880px;margin:6px auto 0;background:linear-gradient(165deg,rgba(13,20,48,.62),rgba(7,11,24,.78));border:1px solid rgba(255,205,120,.45);border-radius:36px;padding:38px 34px 34px;box-shadow:0 34px 80px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(10px)}
-.hero-card .heart{font-size:3.6rem;line-height:1;filter:drop-shadow(0 10px 26px rgba(255,180,80,.55))}
-.hero-link{display:inline-block;margin-top:18px;background:none;border:0;color:#ffe3a3;font-weight:800;font-size:1.02rem;text-decoration:underline;text-underline-offset:5px;padding:6px 10px}
-.hero-link:hover{color:#fff}
+.layer.first .veil{background:linear-gradient(180deg,rgba(7,11,24,.42),rgba(7,11,24,.14) 42%,rgba(7,11,24,.88))}
+.layer.first .bgimg{inset:0;filter:saturate(1.2)}
+.hero-open{position:relative;max-width:920px;margin:0 auto;text-shadow:0 3px 26px rgba(0,0,0,.75),0 1px 6px rgba(0,0,0,.8)}
+.hero-open .heart{font-size:4.2rem;line-height:1;filter:drop-shadow(0 12px 30px rgba(255,180,80,.6))}
+.hero-open .cta-row{flex-direction:column;align-items:center;gap:16px}
+.hero-open .cta-row .btn{min-width:min(440px,88vw);padding:19px 40px;font-size:1.22rem}
+.hero-open .cta-row .btn.ghost{background:rgba(7,11,24,.55);border:1.5px solid rgba(255,255,255,.55);backdrop-filter:blur(6px)}
 .layer .veil{background:linear-gradient(180deg,rgba(7,11,24,.88),rgba(7,11,24,.45) 34%,rgba(7,11,24,.92))}
 section.block.layer{background:linear-gradient(175deg,#0d1531,#070b18 55%,#0a1026);padding-top:0}
 section.block.layer.alt{background:linear-gradient(175deg,#101a3d,#080d20 60%,#0d1330)}
@@ -162,8 +163,8 @@ footer.layer{margin-top:-190px;padding-top:66px;background:#070b18;border-radius
  .layer.first{margin-top:0;border-radius:0}
  .layer .inner{padding-top:46px}
  .layer.first .inner{padding-top:76px}
- .hero-card{border-radius:28px;padding:28px 20px 26px}
- .hero-card .heart{font-size:3rem}
+ .hero-open .heart{font-size:3.4rem}
+ .hero-open .cta-row .btn{padding:17px 30px;font-size:1.12rem}
  section.block.layer{padding-bottom:178px}
  .scene.layer .inner{padding-bottom:188px}
  footer.layer{margin-top:-132px;padding-top:54px;border-radius:30px 30px 0 0}
@@ -362,11 +363,11 @@ addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFr
 async function viewHome(){
  $('#app').innerHTML=`
  <section class="scene layer first" style="z-index:1"><div class="bgimg" data-parallax="0.25" style="background-image:url(img/robot-help.jpg)"></div><div class="veil"></div>
-  <div class="inner" style="text-align:center"><div class="hero-card reveal in"><div class="heart">💛</div>
+  <div class="inner" style="text-align:center"><div class="hero-open reveal in"><div class="heart">💛</div>
   <h1 style="font-size:clamp(2.2rem,6.5vw,4.4rem)">לפעמים כל מה שצריך<br>הוא <span class="hl">אדם אחד שיעזור.</span></h1>
   <p class="lead" style="margin-inline:auto">הצטרפו למעגל — פרסמו בקשה, או היו האדם הזה בשביל מישהו אחר.</p>
-  <div class="cta-row" style="justify-content:center"><button class="btn" onclick="needHelp()">פרסום בקשת עזרה</button></div>
-  <button class="hero-link" onclick="wantHelp()">רוצים לעזור? הצטרפו למעגל העוזרים ←</button></div>
+  <div class="cta-row"><button class="btn" onclick="needHelp()">פרסום בקשת עזרה</button>
+  <button class="btn ghost" onclick="wantHelp()">הצטרפות למעגל העוזרים</button></div></div>
   <div class="scrollhint">גללו למטה ↓ הסיפור מתחיל</div></div></section>
  <section class="block layer alt" id="adminMsgSection" style="z-index:2;display:none"><div class="inner">
   <div class="card reveal in" style="max-width:820px;margin:0 auto;text-align:center;border-color:rgba(255,205,120,.5)">
